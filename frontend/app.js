@@ -625,7 +625,7 @@ updateLocation();
       if (!packet) { packet=document.createElementNS("http://www.w3.org/2000/svg","circle"); packet.setAttribute("r","7"); packet.setAttribute("class","arch-live-packet"); routeSvg.appendChild(packet); }
     };
     const clearVisuals = () => {
-      services.forEach((n,i)=>{n.classList.remove("is-current","is-complete","is-returning"); $(".arch-node-state",n).textContent=["Waiting","Ready","Idle","Stored data"][i];});
+      services.forEach((n,i)=>{n.classList.remove("is-current","is-complete","is-returning"); $(".arch-node-state",n).textContent=["Waiting","Ready","Stored data"][i];});
       stages.forEach((s,i)=>s.classList.toggle("is-active",i===0));
       arch.classList.remove("is-response","is-processing","is-database");
       jsonPanel.classList.remove("is-revealed");
@@ -653,8 +653,8 @@ updateLocation();
       services.forEach((n,i)=>{n.classList.toggle("is-current",i===step.node);n.classList.toggle("is-complete",step.direction==="request" && i<step.node);n.classList.toggle("is-returning",step.direction==="response" && i===step.node);});
       stages.forEach((s,i)=>{s.classList.toggle("is-active",i===step.stage);s.classList.toggle("is-done",i<step.stage);});
       arch.classList.toggle("is-response",step.direction==="response");
-      arch.classList.toggle("is-processing",step.node===2 && step.direction==="request");
-      arch.classList.toggle("is-database",step.node===3);
+      arch.classList.toggle("is-processing",step.node===1 && step.direction==="request");
+      arch.classList.toggle("is-database",step.node===2);
       title.textContent=step.title; detail.textContent=step.text; count.textContent=`${String(index+1).padStart(2,"0")} / 07`;
       $(".arch-node-state",services[step.node]).textContent=step.state;
       if(index===3) jsonPanel.classList.add("is-revealed");
@@ -670,7 +670,7 @@ updateLocation();
       const previous=current===0?0:steps[current-1].node;
       if(current===0){placePacket(0,0,"request",0);timer=setTimeout(()=>{current++;runStep();},pauseDuration);return;}
       movePacket(previous,step.node,step.direction,()=>{
-        timer=setTimeout(()=>{current++;runStep();},step.node===3?pauseDuration:260);
+        timer=setTimeout(()=>{current++;runStep();},step.node===2?pauseDuration:260);
       });
     };
     const start = (restart=false) => {
@@ -850,3 +850,48 @@ addEventListener("keydown", (e) => {
   }
 
 })();
+
+/* PROJECT 1 ARCHITECTURE INTERACTIONS — native HTML/CSS/JS */
+/* Small, scoped interactions for the Project 1 architecture diagram. */
+(() => {
+  const initProjectOneArchitecture = (root) => {
+    if (root.dataset.p1Ready === "true") return;
+    root.dataset.p1Ready = "true";
+
+    const nodes = [...root.querySelectorAll("[data-p1-node]")];
+    const status = root.querySelector(".p1-arch-sr-status");
+
+    const selectNode = (node) => {
+      const wasSelected = node.classList.contains("is-selected");
+      nodes.forEach((item) => {
+        item.classList.remove("is-selected");
+        item.setAttribute("aria-pressed", "false");
+      });
+
+      if (wasSelected) {
+        if (status) status.textContent = "Architecture component selection cleared.";
+        return;
+      }
+
+      node.classList.add("is-selected");
+      node.setAttribute("aria-pressed", "true");
+      if (status) status.textContent = node.dataset.p1Description || `${node.textContent.trim()} selected.`;
+    };
+
+    nodes.forEach((node) => {
+      node.addEventListener("click", () => selectNode(node));
+      node.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectNode(node);
+        }
+      });
+    });
+  };
+
+  const start = () => document.querySelectorAll("[data-p1-architecture]").forEach(initProjectOneArchitecture);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
+  else start();
+})();
+
+/* Duplicate Project 1 initializer removed; the earlier initializer remains active. */
