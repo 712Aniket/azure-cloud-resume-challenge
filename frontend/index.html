@@ -227,6 +227,15 @@
       </div>
 
 
+      <div class="arch-support-grid">
+        <button class="arch-node arch-monitor arch-support-card" type="button" data-arch-info="Application Insights provides monitoring, logs and telemetry for the application. This illustration shows its role; it is not live telemetry.">
+          <span class="arch-icon">◉</span><b>Application Insights</b><small>Monitoring · Logs · Telemetry</small><em>Observability</em>
+        </button>
+        <button class="arch-node arch-delivery arch-support-card" type="button" data-arch-info="Azure Static Web Apps hosts and delivers the portfolio frontend. The deployment card is contextual and is not a live deployment status check.">
+          <span class="arch-icon">▣</span><b>Azure Static Web Apps</b><small>Hosting · CI/CD · Frontend</small><em>Portfolio delivery</em>
+        </button>
+      </div>
+
       <div class="arch-stagebar" aria-label="Animation stages">
         <div class="arch-stage is-active" data-stage="0"><b>1</b><span>Request</span></div>
         <div class="arch-stage" data-stage="1"><b>2</b><span>Process</span></div>
@@ -321,6 +330,8 @@
     </div>
 
 
+    <div class="project-extension-note"><span class="extension-pulse" aria-hidden="true"></span><div><b>Next enhancement · Resume &amp; Certificate Analytics</b><p>Planned extension within this project: document view/download events, Cosmos DB analytics, country-level aggregation and a private dashboard. The original platform remains completed; this enhancement is not yet implemented.</p></div></div>
+
     <div class="contribution project-two-contribution">
       <p class="mono k">my role &amp; contribution</p>
       <ul>
@@ -334,7 +345,7 @@
     </div>
 </article>
 
-  <article class="proj three project-progress">
+  <article class="proj three project-complete">
     <div class="proj-h"><div><p class="pstat mono"><span class="ok">●</span> completed</p><h3>Production-Style Kubernetes Platform</h3><p>Designed, deployed and validated a production-style Kubernetes platform using Terraform, Docker, GitHub Actions, GitHub Container Registry, GitOps delivery with Argo CD, Kubernetes on Azure AKS, Helm-based deployments and Prometheus/Grafana observability. The implementation was validated before the Azure infrastructure was decommissioned; the architecture below illustrates the workflow, not a currently running cluster.</p></div>
       <div class="plinks">
         <a class="btn ghost" href="https://github.com/712Aniket/production-style-kubernetes-platform" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
@@ -343,7 +354,6 @@
     <p class="project-techline">Terraform · Docker · Kubernetes · AKS · Helm · Prometheus · Grafana · CI/CD</p>
 
 
-    <!-- PROJECT 3: insert inside <article class="proj three ..."> after .project-techline -->
 <figure class="p3-architecture" id="p3-architecture" aria-label="Project 3 CI/CD and Kubernetes platform workflow">
   <header class="p3-head">
     <div>
