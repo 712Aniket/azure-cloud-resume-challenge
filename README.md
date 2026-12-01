@@ -18,7 +18,7 @@ The frontend is hosted on Azure Static Web Apps. A Python-based Azure Function h
 
 Terraform configuration is maintained in the repository for Azure infrastructure. GitHub Actions automates the Static Web Apps frontend deployment; the Python Function App backend is published separately using Azure Functions Core Tools.
 
-**Branch/deployment boundary:** the Static Web Apps workflow in this repository triggers on pushes to `main`. The later Project 2 backend extension source (portfolio analytics and protected cost-cache endpoints) is maintained on the `resume-develop` branch. The Function App is a shared live resource; the Static Web Apps workflow does not deploy the Python backend.
+**Branch/deployment boundary:** the Static Web Apps workflow in this repository triggers on pushes to `main`. The Project 2 backend extension source (portfolio analytics and protected cost-cache endpoints) is now included in `main` following PR #34. The Function App is a shared live resource; the Static Web Apps workflow does not deploy the Python backend.
 
 ## 2. Architecture
 
@@ -147,7 +147,7 @@ The frontend records:
 - Portfolio appreciation through `portfolio-like.js`.
 - Session and section-view/section-time events through `engagement-analytics.js`.
 
-The Project 2 extension adds the following functions to the same live Function App. Their latest source is maintained on the `resume-develop` branch:
+The Project 2 extension adds the following functions to the same live Function App. Their source is now included in `main` following PR #34:
 
 | Endpoint / trigger | Purpose | Authorization |
 |---|---|---|
@@ -158,7 +158,7 @@ The Project 2 extension adds the following functions to the same live Function A
 
 The Azure Workbook's cost panels query Azure Cost Management through the Workbook ARM endpoint directly; they do not depend on the `/api/cost-analytics` function endpoint.
 
-Source for the Project 2 API extension: [`resume-develop/api`](https://github.com/712Aniket/azure-cloud-resume-challenge/tree/resume-develop/api). This extension source has been deployed to the shared live Function App, but has not yet been promoted into the `main` branch.
+Source for the Project 2 API extension: [`main/api`](https://github.com/712Aniket/azure-cloud-resume-challenge/tree/main/api). This extension source has been deployed to the shared live Function App and is now included in the `main` branch following PR #34.
 
 ## 8. Infrastructure as Code – Terraform
 
@@ -341,6 +341,6 @@ Potential next improvements include:
 
 The public portfolio frontend, serverless visitor counter, resume/certificate event capture, portfolio appreciation/engagement event capture, Azure infrastructure configuration, frontend CI/CD workflow, and core security controls are in place.
 
-The additional Project 2 analytics and cost API functions have been deployed to the shared Function App from the `resume-develop` source branch. The latest API extension source has not yet been merged into `main`; the Static Web Apps frontend workflow continues to deploy from `main`.
+The additional Project 2 analytics and cost API functions have been deployed to the shared Function App. Their source is now included in `main` following PR #34. The Static Web Apps frontend workflow continues to deploy from `main`.
 
 The dedicated Project 1 remote backend and ownership boundaries are documented in this README. The latest infrastructure synchronization is being reviewed separately from the live application: validate the review branch and its Terraform plan before merging it into `main` or applying any infrastructure changes.
