@@ -264,13 +264,24 @@
 </article>
 
           <article class="project-timeline-item project-three-timeline">
-            <span class="project-timeline-dot progress-dot" aria-hidden="true"></span>
-            <div class="project-timeline-topline"><span class="timeline-status progress-status">In Progress</span><span class="project-type">Container platform · Kubernetes</span></div>
+            <span class="project-timeline-dot completed" aria-hidden="true"></span>
+            <div class="project-timeline-topline"><span class="timeline-status completed-status">Completed</span><span class="project-type">Container platform · Kubernetes</span></div>
             <h3>Production-Style Kubernetes Platform</h3>
             <a class="timeline-project-link" href="https://github.com/712Aniket/production-style-kubernetes-platform" target="_blank" rel="noopener noreferrer">View GitHub repository ↗</a>
-            <p>Developing a production-oriented container platform with Terraform, Docker, Kubernetes on AKS, Helm-based releases and Prometheus/Grafana observability. The architecture represents the planned implementation workflow; components will be marked complete only after they are built and verified.</p>
-            <p class="timeline-tech">Terraform · Docker · Kubernetes · AKS · Helm · Prometheus · Grafana · CI/CD</p>
+            <p>Designed, deployed and validated a production-style Kubernetes platform using Terraform, Docker, GitHub Actions, GitHub Container Registry, GitOps delivery with Argo CD, Kubernetes on Azure AKS, Helm-based deployments and Prometheus/Grafana observability. The implementation was validated before the Azure infrastructure was decommissioned; the architecture illustrates the workflow, not a currently running cluster.</p>
+            <p class="timeline-tech">Terraform · Docker · GitHub Actions · GHCR · Argo CD · Kubernetes · AKS · Helm · Prometheus · Grafana</p>
 
+            <div class="project-two-contribution">
+              <p><strong>My role &amp; contribution</strong></p>
+              <ul class="project-contributions">
+                <li>Provisioned and managed the Azure Kubernetes infrastructure using Terraform.</li>
+                <li>Built GitHub Actions CI workflows to validate, build and publish application images.</li>
+                <li>Deployed Kubernetes workloads using Helm and validated upgrades, tests and rollback.</li>
+                <li>Containerized the application with Docker and published versioned images to GitHub Container Registry (GHCR).</li>
+                <li>Validated pod self-healing, readiness probes and HPA scaling from 2 to 5 replicas and back.</li>
+                <li>Configured Prometheus and Grafana observability and validated GitOps synchronization with Argo CD.</li>
+              </ul>
+            </div>
           </article>
         </div>
       </div>
