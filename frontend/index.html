@@ -218,167 +218,63 @@
         <a class="btn ghost" href="https://github.com/712Aniket/azure-cloud-resume-challenge" target="_blank" rel="noopener">GitHub repository ↗</a>
       </div>
     </div>
-    <p class="project-techline">Azure Static Web Apps · Azure Functions · Azure Cosmos DB · Application Insights</p>
-
-
-    <!-- Project 1 architecture diagram: insert this <figure> inside the Project 1 card. -->
-<figure class="p1-architecture" data-p1-architecture aria-label="Project 1 Azure architecture diagram">
-  <div class="p1-arch-board" role="group" aria-label="Visitor request flows through Azure Static Web Apps and Azure Functions to Azure Cosmos DB. Supporting services are Application Insights, Managed Identity and Azure Storage.">
-    <div class="p1-arch-content">
-    <!-- Connections are independent HTML elements styled and animated in CSS. -->
-    <div class="p1-connector-layer" aria-hidden="true">
-      <svg class="p1-main-flow-svg" viewBox="0 0 1000 365" preserveAspectRatio="none" aria-hidden="true">
-        <!-- One physical track per hop. Each moving packet (tail + arrowhead)
-             follows the request path in cyan, then reverses on that same path
-             in amber. Packets run in strict request/response sequence. -->
-        <path id="p1-main-route-one" class="p1-main-flow-base" d="M129 120 H229" />
-        <path id="p1-main-route-two" class="p1-main-flow-base" d="M355 120 H462" />
-        <path id="p1-main-route-three" class="p1-main-flow-base" d="M592 120 H698" />
-
-        <!-- Hop 1: Visitor -> Static Web Apps, then Static Web Apps -> Visitor. -->
-        <g class="p1-main-packet" opacity="0">
-          <g class="p1-main-packet-orientation">
-          <path class="p1-main-packet-tail" d="M-24 0 H-7" />
-          <path class="p1-main-packet-head" d="M0 0 L-10 -5.5 L-10 5.5 Z" />
-          <animateTransform attributeName="transform" type="rotate"
-            values="0;0;180;180" keyTimes="0;0.833333;0.833334;1"
-            calcMode="discrete" dur="12s" repeatCount="indefinite" />
-        </g>
-          <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear"
-            keyPoints="0;1;1;0" keyTimes="0;0.166667;0.833333;1" rotate="0">
-            <mpath href="#p1-main-route-one" />
-          </animateMotion>
-          <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
-            values="1;0;1" keyTimes="0;0.166667;0.833333" />
-          <animate attributeName="color" dur="12s" repeatCount="indefinite" calcMode="discrete"
-            values="#55c8f5;#f5b942" keyTimes="0;0.833333" />
-        </g>
-
-        <!-- Hop 2: Static Web Apps -> Functions, then Functions -> Static Web Apps. -->
-        <g class="p1-main-packet" opacity="0">
-          <g class="p1-main-packet-orientation">
-          <path class="p1-main-packet-tail" d="M-24 0 H-7" />
-          <path class="p1-main-packet-head" d="M0 0 L-10 -5.5 L-10 5.5 Z" />
-          <animateTransform attributeName="transform" type="rotate"
-            values="0;0;180;180" keyTimes="0;0.666667;0.666668;1"
-            calcMode="discrete" dur="12s" repeatCount="indefinite" />
-        </g>
-          <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear"
-            keyPoints="0;0;1;1;0;0" keyTimes="0;0.166667;0.333333;0.666667;0.833333;1" rotate="0">
-            <mpath href="#p1-main-route-two" />
-          </animateMotion>
-          <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
-            values="0;1;0;1;0" keyTimes="0;0.166667;0.333333;0.666667;0.833333" />
-          <animate attributeName="color" dur="12s" repeatCount="indefinite" calcMode="discrete"
-            values="#55c8f5;#f5b942" keyTimes="0;0.666667" />
-        </g>
-
-        <!-- Hop 3: Functions -> Cosmos DB, then Cosmos DB -> Functions. -->
-        <g class="p1-main-packet" opacity="0">
-          <g class="p1-main-packet-orientation">
-          <path class="p1-main-packet-tail" d="M-24 0 H-7" />
-          <path class="p1-main-packet-head" d="M0 0 L-10 -5.5 L-10 5.5 Z" />
-          <animateTransform attributeName="transform" type="rotate"
-            values="0;0;180;180" keyTimes="0;0.5;0.500001;1"
-            calcMode="discrete" dur="12s" repeatCount="indefinite" />
-        </g>
-          <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear"
-            keyPoints="0;0;1;0;0" keyTimes="0;0.333333;0.5;0.666667;1" rotate="0">
-            <mpath href="#p1-main-route-three" />
-          </animateMotion>
-          <animate attributeName="opacity" dur="12s" repeatCount="indefinite" calcMode="discrete"
-            values="0;1;0" keyTimes="0;0.333333;0.666667" />
-          <animate attributeName="color" dur="12s" repeatCount="indefinite" calcMode="discrete"
-            values="#55c8f5;#f5b942" keyTimes="0;0.5" />
-        </g>
-      </svg>
-      <svg class="p1-support-flow-svg" viewBox="0 0 1000 365" preserveAspectRatio="none" aria-hidden="true">
-        <!-- Three independent, continuously flowing curved routes from Functions
-             to the supporting services. -->
-        <path class="p1-flow-base" d="M528 169 C528 212 394 202 394 248" />
-        <path class="p1-flow-base" d="M528 169 C528 194 528 221 528 248" />
-        <path class="p1-flow-base" d="M528 169 C528 212 662 202 662 248" />
-        <path class="p1-flow-active" d="M528 169 C528 212 394 202 394 248" />
-        <path class="p1-flow-active" d="M528 169 C528 194 528 221 528 248" />
-        <path class="p1-flow-active" d="M528 169 C528 212 662 202 662 248" />
-        <!-- Fixed downward arrowheads; only the cyan flow indicators move. -->
-        <path class="p1-flow-arrowhead" d="M-5 -4 L0 0 L-5 4 Z" transform="translate(394 248) rotate(90)" />
-        <path class="p1-flow-arrowhead" d="M-5 -4 L0 0 L-5 4 Z" transform="translate(528 248) rotate(90)" />
-        <path class="p1-flow-arrowhead" d="M-5 -4 L0 0 L-5 4 Z" transform="translate(662 248) rotate(90)" />
-      </svg>
-    </div>
-
-    <div class="p1-arch-node p1-visitor" data-p1-node="visitor" role="button" tabindex="0" aria-pressed="false" data-p1-description="A visitor opens the portfolio in a web browser.">
-      <span class="p1-visitor-icon" aria-hidden="true"><i></i><b></b></span>
-      <strong>VISITOR</strong>
-</div>
-
-    <div class="p1-arch-node p1-portfolio" data-p1-node="portfolio" role="button" tabindex="0" aria-pressed="false" data-p1-description="The portfolio is delivered to the visitor's browser.">
-      <span class="p1-monitor-icon" aria-hidden="true"><i></i></span>
-      <strong>PORTFOLIO</strong>
-    </div>
-
-<div class="p1-arch-node p1-static-web-apps" data-p1-node="static-web-apps" role="button" tabindex="0" aria-pressed="false" data-p1-description="Azure Static Web Apps hosts and serves the portfolio frontend.">
-      <span class="p1-browser-card" aria-hidden="true">
-        <span class="p1-browser-bar"><i></i><i></i><i></i></span>
-        <span class="p1-browser-screen">
-          <span class="p1-preview-content">
-            <b>Aniket Pawar</b>
-            <em>DevOps &amp; Cloud Infrastructure</em>
-            <span class="p1-browser-rule"></span>
-            <span class="p1-browser-links"><i>CAREER</i><i>PROJECTS</i><i>STACK</i></span>
-          </span>
-        </span>
-      </span>
-      </span>
-      <strong>Azure Static Web Apps</strong>
-      <small>Hosts portfolio frontend</small>
-    </div>
-
-    <div class="p1-arch-node p1-functions" data-p1-node="functions" role="button" tabindex="0" aria-pressed="false" data-p1-description="The Python HTTP-triggered Azure Function handles the visitor-counter API and application logic.">
-      <span class="p1-functions-icon" aria-hidden="true">
-        <i class="p1-function-chevron-left"></i>
-        <i class="p1-function-chevron-right"></i>
-        <b class="p1-function-bolt"></b>
-        <em class="p1-function-spark spark-one"></em><em class="p1-function-spark spark-two"></em>
-        <em class="p1-function-spark spark-three"></em><em class="p1-function-spark spark-four"></em>
-      </span>
-      <strong>Azure Functions</strong>
-      <small>API &amp; application logic</small>
-    </div>
-
-    <div class="p1-arch-node p1-cosmos" data-p1-node="cosmos" role="button" tabindex="0" aria-pressed="false" data-p1-description="Azure Cosmos DB stores the visitor-counter data used by the function.">
-      <span class="p1-cosmos-icon" aria-hidden="true">
-<svg class="p1-cosmos-logo" id="b089cfca-0de1-451c-a1ca-6680ea50cb4f"
-     xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 18 18"
-     aria-hidden="true" focusable="false"><defs><radialGradient id="b25d0836-964a-4c84-8c20-855f66e8345e" cx="-105.006" cy="-10.409" r="5.954" gradientTransform="translate(117.739 19.644) scale(1.036 1.027)" gradientUnits="userSpaceOnUse"><stop offset="0.183" stop-color="#5ea0ef" /><stop offset="1" stop-color="#0078d4" /></radialGradient><clipPath id="b36c7f5d-2ef1-4760-8a25-eeb9661f4e47"><path d="M14.969,7.53A6.137,6.137,0,1,1,7.574,2.987,6.137,6.137,0,0,1,14.969,7.53Z" fill="none" /></clipPath></defs><title>Icon-databases-121</title><path class="p1-cosmos-star p1-cosmos-star-one" d="M2.954,5.266a.175.175,0,0,1-.176-.176h0A2.012,2.012,0,0,0,.769,3.081a.176.176,0,0,1-.176-.175h0a.176.176,0,0,1,.176-.176A2.012,2.012,0,0,0,2.778.72.175.175,0,0,1,2.954.544h0A.175.175,0,0,1,3.13.72h0A2.012,2.012,0,0,0,5.139,2.729a.175.175,0,0,1,.176.176h0a.175.175,0,0,1-.176.176h0A2.011,2.011,0,0,0,3.13,5.09.177.177,0,0,1,2.954,5.266Z" fill="#50e6ff" /><path class="p1-cosmos-star p1-cosmos-star-two" d="M15.611,17.456a.141.141,0,0,1-.141-.141h0a1.609,1.609,0,0,0-1.607-1.607.141.141,0,0,1-.141-.14h0a.141.141,0,0,1,.141-.141h0a1.608,1.608,0,0,0,1.607-1.607.141.141,0,0,1,.141-.141h0a.141.141,0,0,1,.141.141h0a1.608,1.608,0,0,0,1.607,1.607.141.141,0,1,1,0,.282h0a1.609,1.609,0,0,0-1.607,1.607A.141.141,0,0,1,15.611,17.456Z" fill="#50e6ff" /><g><path d="M14.969,7.53A6.137,6.137,0,1,1,7.574,2.987,6.137,6.137,0,0,1,14.969,7.53Z" fill="url(#b25d0836-964a-4c84-8c20-855f66e8345e)" /><g clip-path="url(#b36c7f5d-2ef1-4760-8a25-eeb9661f4e47)"><path d="M5.709,13.115A1.638,1.638,0,1,0,5.714,9.84,1.307,1.307,0,0,0,5.721,9.7,1.651,1.651,0,0,0,4.06,8.064H2.832a6.251,6.251,0,0,0,1.595,5.051Z" fill="#f2f2f2" /><path d="M15.045,7.815c0-.015,0-.03-.007-.044a5.978,5.978,0,0,0-1.406-2.88,1.825,1.825,0,0,0-.289-.09,1.806,1.806,0,0,0-2.3,1.663,2,2,0,0,0-.2-.013,1.737,1.737,0,0,0-.581,3.374,1.451,1.451,0,0,0,.541.1h2.03A13.453,13.453,0,0,0,15.045,7.815Z" fill="#f2f2f2" /></g></g><path d="M17.191,3.832c-.629-1.047-2.1-1.455-4.155-1.149a14.606,14.606,0,0,0-2.082.452,6.456,6.456,0,0,1,1.528.767c.241-.053.483-.116.715-.151A7.49,7.49,0,0,1,14.3,3.662a2.188,2.188,0,0,1,1.959.725h0c.383.638.06,1.729-.886,3a16.723,16.723,0,0,1-4.749,4.051A16.758,16.758,0,0,1,4.8,13.7c-1.564.234-2.682,0-3.065-.636s-.06-1.73.886-2.995c.117-.157.146-.234.279-.392a6.252,6.252,0,0,1,.026-1.63A11.552,11.552,0,0,0,1.756,9.419C.517,11.076.181,12.566.809,13.613a3.165,3.165,0,0,0,2.9,1.249,8.434,8.434,0,0,0,1.251-.1,17.855,17.855,0,0,0,6.219-2.4,17.808,17.808,0,0,0,5.061-4.332C17.483,6.369,17.819,4.88,17.191,3.832Z" fill="#50e6ff" /></svg>
-      </span>
-      <strong>Azure Cosmos DB</strong>
-      <small>Stores dynamic data</small>
-    </div>
-
-
-    <div class="p1-arch-support" aria-label="Supporting Azure services">
-      <div class="p1-arch-node p1-support-node p1-insights" data-p1-node="application-insights" role="button" tabindex="0" aria-pressed="false" data-p1-description="Application Insights provides application telemetry and monitoring.">
-<span class="p1-insights-icon" aria-hidden="true"><i></i><b></b><em></em></span>
-        <strong>Application Insights</strong>
+    <p class="project-techline">HTML · CSS · JavaScript · Python · Azure Functions · Azure Cosmos DB</p>
+    <figure class="arch-live arch-responsive arch-showcase" aria-label="Interactive animated Azure architecture walkthrough">
+      <div class="arch-live-head">
+        <div><span class="mono arch-title">AZURE ARCHITECTURE</span><small class="arch-subtitle">PROJECT 1 · AZURE CLOUD RESUME CHALLENGE</small></div>
+        <span class="arch-live-status"><i></i><span id="arch-mode-label">SIMULATED REQUEST FLOW</span></span>
       </div>
 
-      <div class="p1-arch-node p1-support-node p1-managed" data-p1-node="managed-identity" role="button" tabindex="0" aria-pressed="false" data-p1-description="Managed Identity allows the function to authenticate to supported Azure resources without storing credentials in code.">
-        <span class="p1-managed-icon" aria-hidden="true"><i></i><b></b><em></em></span>
-        <strong>Managed Identity</strong>
+      <div class="arch-support-grid">
+        <button class="arch-node arch-monitor arch-support-card" type="button" data-arch-info="Application Insights provides monitoring, logs and telemetry for the application. This illustration shows its role; it is not live telemetry.">
+          <span class="arch-icon">◉</span><b>Application Insights</b><small>Monitoring · Logs · Telemetry</small><em>Observability</em>
+        </button>
+        <button class="arch-node arch-delivery arch-support-card" type="button" data-arch-info="Azure Static Web Apps hosts and delivers the portfolio frontend. The deployment card is contextual and is not a live deployment status check.">
+          <span class="arch-icon">▣</span><b>Azure Static Web Apps</b><small>Hosting · CI/CD · Frontend</small><em>Portfolio delivery</em>
+        </button>
       </div>
 
-      <div class="p1-arch-node p1-support-node p1-storage" data-p1-node="storage" role="button" tabindex="0" aria-pressed="false" data-p1-description="Azure Storage provides the storage capability used by the project environment.">
-        <span class="p1-storage-icon" aria-hidden="true"><i></i><b></b><em></em></span>
-        <strong>Azure Storage</strong>
+      <div class="arch-stagebar" aria-label="Animation stages">
+        <div class="arch-stage is-active" data-stage="0"><b>1</b><span>Request</span></div>
+        <div class="arch-stage" data-stage="1"><b>2</b><span>Process</span></div>
+        <div class="arch-stage" data-stage="2"><b>3</b><span>Read / Update</span></div>
+        <div class="arch-stage" data-stage="3"><b>4</b><span>Response</span></div>
       </div>
-    </div>
 
-    <span class="p1-arch-sr-status" aria-live="polite" aria-atomic="true"></span>
+      <div class="arch-section-label mono">VISITOR COUNTER · REQUEST / RESPONSE LIFECYCLE</div>
+      <div class="arch-flow arch-flow-responsive arch-interactive-flow">
+        <svg class="arch-route-svg" aria-hidden="true"></svg>
+        <div class="arch-node node-browser arch-service" tabindex="0" role="button" data-arch-step="0" data-arch-info="A visitor opens the portfolio in a browser. This starts the illustrated request lifecycle.">
+          <span class="arch-icon">♙</span><b>Visitor</b><small>Browser</small><em>Opens portfolio</em><span class="arch-node-state">Waiting</span>
+        </div>
+        <div class="arch-connector"><span>→</span><small>HTTPS</small></div>
+        <div class="arch-node node-front arch-service" tabindex="0" role="button" data-arch-step="1" data-arch-info="The portfolio frontend sends an HTTPS request to the visitor-counter API hosted by Azure Functions.">
+          <span class="arch-icon">▣</span><b>Azure Static Web Apps</b><small>Portfolio frontend</small><em>HTML · CSS · JavaScript</em><span class="arch-node-state">Ready</span>
+        </div>
+        <div class="arch-connector"><span>→</span><small>API request</small></div>
+        <div class="arch-node node-function arch-service" tabindex="0" role="button" data-arch-step="2" data-arch-info="The Python HTTP-triggered Azure Function receives the request and runs the visitor-counter application logic.">
+          <span class="arch-icon">ƒ</span><b>Azure Functions</b><small>Python HTTP-triggered API</small><em>GET /api/visitor-count</em><span class="arch-node-state">Idle</span>
+        </div>
+        <div class="arch-connector"><span>↔</span><small>Read / update</small></div>
+        <div class="arch-node node-cosmos arch-service" tabindex="0" role="button" data-arch-step="3" data-arch-info="Cosmos DB stores visitor-counter data. The read/write animation is illustrative and does not execute a database operation.">
+          <span class="arch-icon">▤</span><b>Azure Cosmos DB</b><small>Visitor statistics</small><em>SQL API · Visitor data</em><span class="arch-node-state">Stored data</span>
+        </div>
+      </div>
+
+      <div class="arch-live-detail" aria-live="polite"><span class="arch-detail-pulse"></span><div><b id="arch-detail-title">Visitor opens the portfolio</b><p id="arch-detail-text">The request journey is ready to begin.</p></div><span class="arch-detail-count" id="arch-detail-count">01 / 08</span></div>
+      <div class="arch-response arch-response-responsive mono" id="arch-json-panel"><span class="arch-json-label">COUNTRY STATISTICS DISPLAYED</span><code>{ "countries": [...] }</code></div>
+      <div class="arch-showcase-footer"><div class="arch-legend mono"><span><i class="legend-request"></i> Request · Browser → Azure → Function → Cosmos DB</span><span><i class="legend-response"></i> Response · Cosmos DB → Function → Azure → Browser</span></div><div class="arch-controls"><button type="button" id="arch-play-toggle" aria-pressed="false">Ⅱ Pause</button><button type="button" id="arch-replay">↻ Replay</button></div></div>
+      <p class="arch-disclaimer mono">ILLUSTRATIVE SIMULATION · NOT LIVE AZURE TELEMETRY</p>
+      <figcaption class="mono">Serverless API · Persistent visitor data · Application monitoring</figcaption>
+    </figure>
+
+    <p class="mono project-diagram-note">IMPLEMENTED TECHNOLOGY PIPELINE</p>
+    <div class="pipe project-pipeline project-one-pipeline" aria-label="Implemented Project 1 visitor counter architecture">
+      <div class="st done"><b>Portfolio Website</b><span>Frontend · HTML · CSS · JavaScript</span></div>
+      <div class="st done"><b>Azure Functions</b><span>Python HTTP-triggered API</span></div>
+      <div class="st done"><b>Azure Cosmos DB</b><span>Visitor-counter data</span></div>
+      <div class="st done"><b>Visitor Counter</b><span>Displays available visitor information</span></div>
     </div>
-  </div>
-</figure>
 
     <div class="contribution project-one-contribution">
       <p class="mono k">my role &amp; contribution</p>
@@ -401,6 +297,26 @@
       <div class="plinks"><a class="btn ghost" href="https://github.com/712Aniket/azure-cloud-operations-observability" target="_blank" rel="noopener">GitHub repository ↗</a></div>
     </div>
     <p class="project-techline">Terraform · Azure Monitor · Application Insights · Log Analytics · KQL · Workbooks · GitHub Actions · Entra ID OIDC</p>
+    <figure class="p2-architecture p2-story-flow" id="p2-architecture" aria-label="Simple animated overview of how the platform is deployed and monitored">
+      <div class="p2-arch-head"><div><span class="mono p2-arch-kicker">HOW THE PLATFORM WORKS</span><small>PROJECT 2 · BUILD, DEPLOY, MONITOR</small></div><span class="p2-arch-live"><i></i> PROJECT OVERVIEW</span></div>
+      <div class="story-lane-title"><span>1</span><div><b>Build and deploy</b><small>How the cloud platform is prepared</small></div></div>
+      <div class="story-flow-track p2-story-track" aria-label="GitHub, automated checks and deployment, Terraform, Azure resources">
+        <div class="story-step p2-story-node" data-p2-step="0"><span class="story-step-icon">01</span><b>GitHub</b><small>Stores the project code.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="1"><span class="story-step-icon">02</span><b>Automated checks</b><small>GitHub Actions validates the changes and runs approved deployments.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="2"><span class="story-step-icon">03</span><b>Terraform</b><small>Creates and manages the cloud setup.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="3"><span class="story-step-icon">04</span><b>Azure is ready</b><small>The required cloud resources are in place.</small></div>
+      </div>
+      <div class="story-lane-title p2-monitor-title"><span>2</span><div><b>Monitor and respond</b><small>How the running application is looked after</small></div></div>
+      <div class="story-flow-track p2-story-track" aria-label="Application activity, monitoring, problem detection, email notification and investigation">
+        <div class="story-step p2-story-node" data-p2-step="4"><span class="story-step-icon">05</span><b>Application runs</b><small>Your portfolio and API handle requests.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="5"><span class="story-step-icon">06</span><b>Activity is monitored</b><small>Azure records requests and application activity.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="6"><span class="story-step-icon">07</span><b>Problems are detected</b><small>Azure Monitor checks failures and availability.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="7"><span class="story-step-icon">08</span><b>You are notified</b><small>Email alerts help you investigate.</small></div>
+      </div>
+      <div class="p2-arch-status story-flow-caption" aria-live="polite"><span class="p2-arch-pulse"></span><div><b id="p2-arch-step-title">The project code is stored in GitHub</b><p id="p2-arch-step-copy">The journey begins with the code and configuration for the platform.</p></div><span class="p2-arch-counter" id="p2-arch-counter">01 / 08</span></div>
+      <div class="p2-arch-footer"><span class="mono">SIMPLE PROJECT OVERVIEW · NOT A LIVE SYSTEM STATUS</span><button type="button" id="p2-arch-replay">↻ Replay</button></div>
+      <figcaption>One flow explains how the platform is deployed; the other explains how it is monitored.</figcaption>
+    </figure>
     <p class="mono project-diagram-note">IMPLEMENTED PLATFORM · ANALYTICS ENHANCEMENT IS A FUTURE EXTENSION</p>
     <div class="pipe project-pipeline" aria-label="Project 2 completed workflow">
       <div class="st done"><b>Terraform</b><span>Infrastructure as code</span></div>
