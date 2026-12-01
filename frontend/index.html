@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="view-transition.css">
 <script src="view-transition.js" defer></script>
   <link rel="stylesheet" href="resume-viewer.css">
+  <link rel="stylesheet" href="project3-architecture.css">
 </head>
 <body>
 <div class="portfolio-transition-scene" aria-hidden="true">
@@ -225,6 +226,7 @@
         <span class="arch-live-status"><i></i><span id="arch-mode-label">SIMULATED REQUEST FLOW</span></span>
       </div>
 
+
       <div class="arch-support-grid">
         <button class="arch-node arch-monitor arch-support-card" type="button" data-arch-info="Application Insights provides monitoring, logs and telemetry for the application. This illustration shows its role; it is not live telemetry.">
           <span class="arch-icon">◉</span><b>Application Insights</b><small>Monitoring · Logs · Telemetry</small><em>Observability</em>
@@ -280,8 +282,8 @@
       <p class="mono k">my role &amp; contribution</p>
       <ul>
         <li>Built and maintained the portfolio frontend.</li>
-        <li>Implemented the visitor-counter API using an HTTP-triggered Python Azure Function.</li>
         <li>Integrated Azure Cosmos DB to store visitor-counter data.</li>
+        <li>Implemented the visitor-counter API using an HTTP-triggered Python Azure Function.</li>
         <li>Connected the frontend to the API and displayed country-wise statistics when available; the aggregate total is not displayed.</li>
       </ul>
     </div>
@@ -300,65 +302,132 @@
     <figure class="p2-architecture p2-story-flow" id="p2-architecture" aria-label="Simple animated overview of how the platform is deployed and monitored">
       <div class="p2-arch-head"><div><span class="mono p2-arch-kicker">HOW THE PLATFORM WORKS</span><small>PROJECT 2 · BUILD, DEPLOY, MONITOR</small></div><span class="p2-arch-live"><i></i> PROJECT OVERVIEW</span></div>
       <div class="story-lane-title"><span>1</span><div><b>Build and deploy</b><small>How the cloud platform is prepared</small></div></div>
-      <div class="story-flow-track p2-story-track" aria-label="GitHub, automated checks and deployment, Terraform, Azure resources">
+      <div class="story-flow-track p2-story-track" aria-label="GitHub, GitHub Actions with Entra ID OIDC, Terraform, Azure resources">
         <div class="story-step p2-story-node" data-p2-step="0"><span class="story-step-icon">01</span><b>GitHub</b><small>Stores the project code.</small></div><span class="story-arrow">→</span>
-        <div class="story-step p2-story-node" data-p2-step="1"><span class="story-step-icon">02</span><b>Automated checks</b><small>GitHub Actions validates the changes and runs approved deployments.</small></div><span class="story-arrow">→</span>
-        <div class="story-step p2-story-node" data-p2-step="2"><span class="story-step-icon">03</span><b>Terraform</b><small>Creates and manages the cloud setup.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="1"><span class="story-step-icon">02</span><b>GitHub Actions</b><small>Validates changes and runs approved deployments using Entra ID OIDC.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="2"><span class="story-step-icon">03</span><b>Terraform</b><small>Provisions Azure resources and manages infrastructure state.</small></div><span class="story-arrow">→</span>
         <div class="story-step p2-story-node" data-p2-step="3"><span class="story-step-icon">04</span><b>Azure is ready</b><small>The required cloud resources are in place.</small></div>
       </div>
       <div class="story-lane-title p2-monitor-title"><span>2</span><div><b>Monitor and respond</b><small>How the running application is looked after</small></div></div>
-      <div class="story-flow-track p2-story-track" aria-label="Application activity, monitoring, problem detection, email notification and investigation">
+      <div class="story-flow-track p2-story-track" aria-label="Application, Application Insights, Log Analytics, Azure Monitor alerts, Workbooks and Action Group email notifications">
         <div class="story-step p2-story-node" data-p2-step="4"><span class="story-step-icon">05</span><b>Application runs</b><small>Your portfolio and API handle requests.</small></div><span class="story-arrow">→</span>
-        <div class="story-step p2-story-node" data-p2-step="5"><span class="story-step-icon">06</span><b>Activity is monitored</b><small>Azure records requests and application activity.</small></div><span class="story-arrow">→</span>
-        <div class="story-step p2-story-node" data-p2-step="6"><span class="story-step-icon">07</span><b>Problems are detected</b><small>Azure Monitor checks failures and availability.</small></div><span class="story-arrow">→</span>
-        <div class="story-step p2-story-node" data-p2-step="7"><span class="story-step-icon">08</span><b>You are notified</b><small>Email alerts help you investigate.</small></div>
+        <div class="story-step p2-story-node" data-p2-step="5"><span class="story-step-icon">06</span><b>Application Insights</b><small>Collects request telemetry; Log Analytics queries it using KQL.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="6"><span class="story-step-icon">07</span><b>Azure Monitor Alerts</b><small>Detects API failures and availability issues; Workbooks support investigation.</small></div><span class="story-arrow">→</span>
+        <div class="story-step p2-story-node" data-p2-step="7"><span class="story-step-icon">08</span><b>Action Groups</b><small>Send email notifications when configured Azure Monitor alerts fire.</small></div>
       </div>
       <div class="p2-arch-status story-flow-caption" aria-live="polite"><span class="p2-arch-pulse"></span><div><b id="p2-arch-step-title">The project code is stored in GitHub</b><p id="p2-arch-step-copy">The journey begins with the code and configuration for the platform.</p></div><span class="p2-arch-counter" id="p2-arch-counter">01 / 08</span></div>
       <div class="p2-arch-footer"><span class="mono">SIMPLE PROJECT OVERVIEW · NOT A LIVE SYSTEM STATUS</span><button type="button" id="p2-arch-replay">↻ Replay</button></div>
       <figcaption>One flow explains how the platform is deployed; the other explains how it is monitored.</figcaption>
     </figure>
-    <p class="mono project-diagram-note">IMPLEMENTED PLATFORM · ANALYTICS ENHANCEMENT IS A FUTURE EXTENSION</p>
+
     <div class="pipe project-pipeline" aria-label="Project 2 completed workflow">
-      <div class="st done"><b>Terraform</b><span>Infrastructure as code</span></div>
-      <div class="st done"><b>Azure Monitor</b><span>Monitoring</span></div>
-      <div class="st done"><b>Log Analytics</b><span>KQL and Workbooks</span></div>
-      <div class="st done"><b>Alerts</b><span>Failure and availability</span></div>
-      <div class="st done"><b>Action Group</b><span>Email notifications</span></div>
-      <div class="st done"><b>GitHub Actions</b><span>OIDC · approval · deploy</span></div>
+      <div class="st done"><b>GitHub Actions</b><span>Entra ID OIDC · approval · deploy</span></div>
+      <div class="st done"><b>Terraform</b><span>Infrastructure as code · remote state</span></div>
+      <div class="st done"><b>Application Insights</b><span>Application telemetry</span></div>
+      <div class="st done"><b>Log Analytics</b><span>KQL · Workbooks</span></div>
+      <div class="st done"><b>Azure Monitor Alerts</b><span>API failures · availability</span></div>
+      <div class="st done"><b>Action Groups</b><span>Email notifications</span></div>
     </div>
+
+
     <div class="project-extension-note"><span class="extension-pulse" aria-hidden="true"></span><div><b>Next enhancement · Resume &amp; Certificate Analytics</b><p>Planned extension within this project: document view/download events, Cosmos DB analytics, country-level aggregation and a private dashboard. The original platform remains completed; this enhancement is not yet implemented.</p></div></div>
 
     <div class="contribution project-two-contribution">
       <p class="mono k">my role &amp; contribution</p>
       <ul>
         <li>Provisioned and managed Azure infrastructure using Terraform.</li>
+        <li>Automated infrastructure validation and approved deployment using GitHub Actions.</li>
         <li>Configured Azure Monitor, Application Insights and Log Analytics for application observability.</li>
         <li>Created KQL queries and Workbooks to investigate application activity.</li>
         <li>Configured API failure and availability alerts with Action Group email notifications.</li>
-        <li>Automated infrastructure validation and approved deployment using GitHub Actions.</li>
         <li>Configured Microsoft Entra ID OIDC for secure GitHub Actions authentication.</li>
       </ul>
     </div>
 </article>
 
-  <article class="proj three project-progress">
-    <div class="proj-h"><div><p class="pstat mono"><span class="amber">◐</span> in progress</p><h3>Production-Style Kubernetes Platform</h3><p>Building a production-oriented container platform with infrastructure provisioned through Terraform, container workloads orchestrated by Kubernetes, Helm-based deployment and Prometheus/Grafana observability. Implementation is in progress; planned components are shown as the target workflow, not as deployed services.</p></div>
+  <article class="proj three project-complete">
+    <div class="proj-h"><div><p class="pstat mono"><span class="ok">●</span> completed</p><h3>Production-Style Kubernetes Platform</h3><p>Designed, deployed and validated a production-style Kubernetes platform using Terraform, Docker, GitHub Actions, GitHub Container Registry, GitOps delivery with Argo CD, Kubernetes on Azure AKS, Helm-based deployments and Prometheus/Grafana observability. The implementation was validated before the Azure infrastructure was decommissioned; the architecture below illustrates the workflow, not a currently running cluster.</p></div>
       <div class="plinks">
         <a class="btn ghost" href="https://github.com/712Aniket/production-style-kubernetes-platform" target="_blank" rel="noopener noreferrer">GitHub repository ↗</a>
       </div>
     </div>
     <p class="project-techline">Terraform · Docker · Kubernetes · AKS · Helm · Prometheus · Grafana · CI/CD</p>
-    <p class="mono project-diagram-note">PROJECT 3 IMPLEMENTATION WORKFLOW · PLANNED STAGES</p>
-    <div class="pipe project-pipeline project-three-pipeline" aria-label="Project 3 implementation stages">
-      <div class="st done"><b>Terraform</b><span>Infrastructure</span></div>
-      <div class="st cur"><b>Docker</b><span>Container images</span></div>
-      <div class="st"><b>Kubernetes / AKS</b><span>Orchestration</span></div>
-      <div class="st"><b>Helm</b><span>Package &amp; release</span></div>
-      <div class="st"><b>Prometheus</b><span>Metrics</span></div>
-      <div class="st"><b>Grafana + CI/CD</b><span>Dashboards &amp; delivery</span></div>
+
+
+<figure class="p3-architecture" id="p3-architecture" aria-label="Project 3 CI/CD and Kubernetes platform workflow">
+  <header class="p3-head">
+    <div>
+      <span class="p3-title">PLATFORM ARCHITECTURE</span>
+      <small class="p3-subtitle">PROJECT 3 · PRODUCTION-STYLE KUBERNETES PLATFORM</small>
+    </div>
+    <span class="p3-status"><i></i> IMPLEMENTED &amp; VALIDATED · AZURE INFRASTRUCTURE DECOMMISSIONED</span>
+  </header>
+
+  <div class="p3-stagebar" aria-label="Workflow stages">
+    <div class="p3-stage is-active" data-p3-stage="0"><b>1</b><span>Source</span></div>
+    <div class="p3-stage" data-p3-stage="1"><b>2</b><span>Build &amp; Publish</span></div>
+    <div class="p3-stage" data-p3-stage="2"><b>3</b><span>GitOps Delivery</span></div>
+    <div class="p3-stage" data-p3-stage="3"><b>4</b><span>Run &amp; Observe</span></div>
+  </div>
+
+  <p class="p3-lane-label">CI/CD · GITOPS · KUBERNETES · OBSERVABILITY</p>
+
+  <div class="p3-flow" aria-label="GitHub to GitHub Actions to Docker to GHCR to GitOps configuration to Argo CD to AKS to Kubernetes workloads to Prometheus to Grafana">
+    <div class="p3-node" data-p3-node="0"><b>GitHub</b><small>Source code &amp; workflow</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="1"><b>GitHub Actions</b><small>Validate · build · publish</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="2"><b>Docker</b><small>Container image</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="3"><b>GHCR</b><small>Image registry</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="4"><b>GitOps Configuration</b><small>Versioned image reference</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="5"><b>Argo CD</b><small>GitOps deployment controller</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="6"><b>AKS</b></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="7"><b>Kubernetes Workloads</b><small>Deployment · Service · HPA</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="8"><b>Prometheus</b><small>Metrics collection</small></div>
+    <span class="p3-arrow" aria-hidden="true">→</span>
+    <div class="p3-node" data-p3-node="9"><b>Grafana</b><small>Dashboards &amp; visibility</small></div>
+  </div>
+
+  <div class="p3-detail" aria-live="polite">
+    <i class="p3-detail-dot"></i>
+    <div><b id="p3-detail-title">Source code is maintained in GitHub</b><p id="p3-detail-copy">The workflow starts with version-controlled application code and pipeline configuration.</p></div>
+    <span id="p3-counter">01 / 10</span>
+  </div>
+
+  <footer class="p3-footer">
+    <span>ILLUSTRATIVE WORKFLOW · NOT LIVE CLUSTER TELEMETRY</span>
+    <div><button type="button" id="p3-pause" aria-pressed="false">Ⅱ Pause</button><button type="button" id="p3-replay">↻ Replay</button></div>
+  </footer>
+</figure>
+
+    <div class="pipe project-pipeline project-three-pipeline" aria-label="Project 3 completed implementation pipeline">
+      <div class="st done"><b>Terraform </b><span>Infrastructure</span></div>
+      <div class="st done"><b>Docker </b><span>Container images</span></div>
+      <div class="st done"><b>Kubernetes / AKS </b><span>Orchestration</span></div>
+      <div class="st done"><b>Helm </b><span>Package &amp; release</span></div>
+      <div class="st done"><b>Prometheus </b><span>Metrics</span></div>
+      <div class="st done"><b>Grafana + CI/CD </b><span>Dashboards &amp; delivery</span></div>
     </div>
 
-    <p class="project-note">Current portfolio status: In Progress. Architecture and implementation stages will be updated as components are built and verified.</p>
+    <div class="contribution project-two-contribution project-three-contribution">
+      <p class="mono k">my role &amp; contribution</p>
+      <ul>
+        <li>Provisioned and managed the Azure Kubernetes infrastructure using Terraform.</li>
+        <li>Built GitHub Actions CI workflows to validate, build and publish application images.</li>
+        <li>Deployed Kubernetes workloads using Helm and validated upgrades, tests and rollback.</li>
+        <li>Containerized the application with Docker and published versioned images to GitHub Container Registry (GHCR).</li>
+        <li>Validated pod self-healing, readiness probes and HPA scaling from 2 to 5 replicas and back.</li>
+        <li>Configured Prometheus and Grafana observability and validated GitOps synchronization with Argo CD.</li>
+      </ul>
+    </div>
+
+
 
   </article>
 
@@ -467,4 +536,5 @@
   <script src="resume-viewer.js" defer></script>
   <script src="engagement-analytics.js" defer></script>
   <script src="portfolio-like.js" defer></script>
+  <script src="project3-architecture.js" defer></script>
 </body></html>
