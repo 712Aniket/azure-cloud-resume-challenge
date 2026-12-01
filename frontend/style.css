@@ -1828,3 +1828,72 @@ section.metrics { padding-top: 0; }
     stroke-width: 1.2px !important;
     filter: none !important;
 }
+.project-one-contribution .k,
+.project-two-contribution .k,
+.project-three-contribution .k {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+/* All three projects: align GitHub button with project title */
+.proj-h {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 24px;
+  align-items: center;
+}
+
+.proj-h > div:first-child {
+  display: contents;
+  max-width: none;
+}
+
+.proj-h .pstat {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.proj-h h3 {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.proj-h p:not(.pstat) {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.proj-h .plinks {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+}
+
+/* Mobile layout */
+@media (max-width: 760px) {
+  .proj-h {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+
+  .proj-h .pstat {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .proj-h h3 {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .proj-h .plinks {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .proj-h p:not(.pstat) {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}
