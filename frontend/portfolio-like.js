@@ -2,7 +2,7 @@
   "use strict";
 
   const API =
-    "https://aniket-portfolio-api.azurewebsites.net/api/portfolio-engagement";
+    "https://aniket-portfolio-api.azurewebsites.net/api/portfolio-like";
 
   const VISITOR_KEY = "aniket-portfolio-visitor-v1";
   const LIKED_KEY = "aniket-portfolio-liked-date-v1";
@@ -135,7 +135,6 @@
 
   async function submitLike(visitorId) {
     const payload = {
-      event_type: "like",
       visitor_id: visitorId
     };
 
