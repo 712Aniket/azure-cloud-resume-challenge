@@ -1,6 +1,9 @@
-from datetime import datetime, timezone
-import hashlib
+from email.message import EmailMessage
+from datetime import datetime, timezone, timedelta
+import urllib.parse
 import uuid
+import hashlib
+import base64
 import azure.functions as func
 import logging
 import json
@@ -293,9 +296,6 @@ def visitor_count(req: func.HttpRequest) -> func.HttpResponse:
     logging.info("Visitor count endpoint was called.")
 
     try:
-        # Increment total visitor count.
-        total_result = increment_counter("total")
-
         # Identify visitor IP.
         client_ip = get_client_ip(req)
 
@@ -314,7 +314,6 @@ def visitor_count(req: func.HttpRequest) -> func.HttpResponse:
         countries = get_country_statistics()
 
         response = {
-            "visitor_count": total_result["visitor_count"],
             "countries": countries,
             "message": "Visitor statistics retrieved successfully."
         }
@@ -338,413 +337,275 @@ def visitor_count(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json"
         )
 
+
 # ============================================================
-# HTTP API - Portfolio Analytics
+# HTTP API - Like Email Notification (no engagement analytics)
 # ============================================================
 
-CERTIFICATE_IDS = {
-    "AZ-104",
-    "AZ-900",
-    "AI-900",
-    "AWS-CCP",
-    "Google-Cloud-Digital-Leader",
-    "ITIL-4"
-}
+MAX_LIKE_EMAILS_PER_UTC_DAY = 10
 
 
-def increment_analytics_counter(document_id, document):
-    """Atomically increment a daily portfolio analytics counter."""
+def send_like_notification_email(created_at, country, settings):
+    """Send a fixed Like notification through the Gmail API."""
+
+    token_request = urllib.request.Request(
+        "https://oauth2.googleapis.com/token",
+        data=urllib.parse.urlencode({
+            "client_id": settings["GMAIL_CLIENT_ID"],
+            "client_secret": settings["GMAIL_CLIENT_SECRET"],
+            "refresh_token": settings["GMAIL_REFRESH_TOKEN"],
+            "grant_type": "refresh_token"
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST"
+    )
+
+    with urllib.request.urlopen(token_request, timeout=10) as response:
+        token_data = json.loads(response.read().decode("utf-8"))
+
+    access_token = token_data.get("access_token")
+    if not access_token:
+        raise RuntimeError("Gmail OAuth did not return an access token.")
+
+    message = EmailMessage()
+    message["From"] = settings["GMAIL_SENDER_EMAIL"]
+    message["To"] = settings["LIKE_NOTIFICATION_TO"]
+    message["Subject"] = "Someone liked your portfolio"
+    country_name = country.get("name", "Unknown") if country else "Unknown"
+    country_flag = country.get("flag", "🌐") if country else "🌐"
+
+    ist = timezone(timedelta(hours=5, minutes=30))
+    received_at = created_at.astimezone(ist)
+
+    message.set_content(
+        "Someone just liked your portfolio! ❤️\n\n"
+        f"Country: {country_flag} {country_name}\n"
+        f"Received at: {received_at.strftime('%d %b %Y, %I:%M %p IST')}\n"
+    )
+
+    raw_message = base64.urlsafe_b64encode(
+        message.as_bytes()
+    ).decode("ascii").rstrip("=")
+
+    send_request = urllib.request.Request(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        data=json.dumps({"raw": raw_message}).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json"
+        },
+        method="POST"
+    )
+
+    with urllib.request.urlopen(send_request, timeout=10) as response:
+        result = json.loads(response.read().decode("utf-8"))
+
+    if not result.get("id"):
+        raise RuntimeError("Gmail API did not confirm the sent message.")
+
+
+@app.route(
+    route="portfolio-like",
+    methods=["POST"],
+    auth_level=func.AuthLevel.ANONYMOUS
+)
+def portfolio_like_notification(req: func.HttpRequest) -> func.HttpResponse:
+    """Send one daily email notification per browser ID, without Like analytics."""
+
+    settings = {
+        name: os.environ.get(name, "").strip()
+        for name in (
+            "GMAIL_CLIENT_ID",
+            "GMAIL_CLIENT_SECRET",
+            "GMAIL_REFRESH_TOKEN",
+            "GMAIL_SENDER_EMAIL",
+            "LIKE_NOTIFICATION_TO"
+        )
+    }
+
+    missing = [name for name, value in settings.items() if not value]
+    if missing:
+        logging.error(
+            "Like notification configuration is incomplete: %s",
+            ", ".join(missing)
+        )
+        return func.HttpResponse(
+            json.dumps({"error": "Like notifications are not configured."}),
+            status_code=503,
+            mimetype="application/json"
+        )
 
     try:
-        return container.patch_item(
-            item=document_id,
-            partition_key=document_id,
+        body = req.get_json()
+    except ValueError:
+        return func.HttpResponse(
+            json.dumps({"error": "A valid JSON body is required."}),
+            status_code=400,
+            mimetype="application/json"
+        )
+
+    visitor_id = body.get("visitor_id") if isinstance(body, dict) else None
+    if not isinstance(visitor_id, str):
+        visitor_id = ""
+
+    try:
+        parsed_id = uuid.UUID(visitor_id)
+    except (ValueError, AttributeError):
+        parsed_id = None
+
+    if (
+        parsed_id is None
+        or parsed_id.version != 4
+        or str(parsed_id) != visitor_id.lower()
+    ):
+        return func.HttpResponse(
+            json.dumps({"error": "A valid visitor ID is required."}),
+            status_code=400,
+            mimetype="application/json"
+        )
+
+    now = datetime.now(timezone.utc)
+    day = now.strftime("%Y%m%d")
+    # Date-salt the hash to prevent linking browser IDs across days.
+    visitor_hash = hashlib.sha256(
+        f"{day}:{visitor_id.lower()}".encode("ascii")
+    ).hexdigest()
+
+    marker_id = f"like-notification-{day}-{visitor_hash}"
+
+    marker = {
+        "id": marker_id,
+        "kind": "like-notification-dedup",
+        "created_utc": now.isoformat()
+    }
+
+    try:
+        container.create_item(body=marker)
+    except CosmosResourceExistsError:
+        return func.HttpResponse(
+            json.dumps({"ok": True, "already_notified": True}),
+            status_code=200,
+            mimetype="application/json"
+        )
+    except Exception:
+        logging.exception("Could not create Like notification marker.")
+        return func.HttpResponse(
+            json.dumps({"error": "Unable to process the Like notification."}),
+            status_code=503,
+            mimetype="application/json"
+        )
+
+    # Maintain a small daily quota record; avoid cross-partition analytics queries.
+    limit_document_id = f"like-notification-limit-{day}"
+
+    try:
+        try:
+            container.create_item(body={
+                "id": limit_document_id,
+                "kind": "like-notification-daily-limit",
+                "email_count": 0
+            })
+        except CosmosResourceExistsError:
+            pass
+
+        limit_document = container.patch_item(
+            item=limit_document_id,
+            partition_key=limit_document_id,
             patch_operations=[
                 {
                     "op": "incr",
-                    "path": "/event_count",
+                    "path": "/email_count",
                     "value": 1
                 }
             ]
         )
+        daily_count = int(limit_document.get("email_count", 0))
 
-    except CosmosResourceNotFoundError:
+    except Exception:
+        logging.exception("Could not update the daily Like notification limit.")
         try:
-            return container.create_item(body=document)
+            container.delete_item(item=marker_id, partition_key=marker_id)
+        except Exception:
+            logging.exception("Could not remove the pending Like marker.")
 
-        except CosmosResourceExistsError:
-            return container.patch_item(
-                item=document_id,
-                partition_key=document_id,
+        return func.HttpResponse(
+            json.dumps({"error": "Unable to process the Like notification."}),
+            status_code=503,
+            mimetype="application/json"
+        )
+
+    if daily_count > MAX_LIKE_EMAILS_PER_UTC_DAY:
+        try:
+            container.patch_item(
+                item=limit_document_id,
+                partition_key=limit_document_id,
                 patch_operations=[
                     {
                         "op": "incr",
-                        "path": "/event_count",
-                        "value": 1
+                        "path": "/email_count",
+                        "value": -1
                     }
                 ]
             )
+        except Exception:
+            logging.exception("Could not release the over-limit email slot.")
 
-
-@app.route(
-    route="portfolio-event",
-    methods=["POST"],
-    auth_level=func.AuthLevel.ANONYMOUS
-)
-def portfolio_event(req: func.HttpRequest) -> func.HttpResponse:
-    """Record daily resume and certificate interactions."""
-
-    try:
-        data = req.get_json()
-
-        if not isinstance(data, dict):
-            return func.HttpResponse(
-                json.dumps({"error": "Request body must be a JSON object."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        item_type = data.get("item_type")
-        item_id = data.get("item_id")
-        event_type = data.get("event_type")
-
-        if not all(isinstance(value, str) for value in (item_type, item_id, event_type)):
-            return func.HttpResponse(
-                json.dumps({"error": "Event fields must be strings."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        if item_type not in {"resume", "certificate"}:
-            return func.HttpResponse(
-                json.dumps({"error": "Invalid item_type."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        if event_type not in {"view", "download"}:
-            return func.HttpResponse(
-                json.dumps({"error": "Invalid event_type."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        if item_type == "resume" and item_id != "resume":
-            return func.HttpResponse(
-                json.dumps({"error": "Invalid resume ID."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        if item_type == "certificate" and item_id not in CERTIFICATE_IDS:
-            return func.HttpResponse(
-                json.dumps({"error": "Invalid certificate ID."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        event_date = datetime.now(timezone.utc).strftime("%Y%m%d")
-
-        document_id = (
-            f"analytics-{item_type}-{event_type}-{item_id}-{event_date}"
-        )
-
-        document = {
-            "id": document_id,
-            "item_type": item_type,
-            "item_id": item_id,
-            "event_type": event_type,
-            "event_date": event_date,
-            "event_count": 1
-        }
-
-        result = increment_analytics_counter(
-            document_id,
-            document
-        )
+        try:
+            container.delete_item(item=marker_id, partition_key=marker_id)
+        except Exception:
+            logging.exception("Could not remove the over-limit Like marker.")
 
         return func.HttpResponse(
             json.dumps({
-                "message": "Portfolio event recorded.",
-                "event_count": result.get("event_count", 1)
+                "ok": True,
+                "notification_sent": False,
+                "reason": "daily_limit_reached",
+                "message": "Thank you for supporting the portfolio."
             }),
             status_code=200,
             mimetype="application/json"
         )
 
-    except ValueError:
-        return func.HttpResponse(
-            json.dumps({"error": "Invalid JSON request."}),
-            status_code=400,
-            mimetype="application/json"
-        )
-
-    except Exception:
-        logging.exception("Failed to record portfolio analytics event.")
-
-        return func.HttpResponse(
-            json.dumps({"error": "Unable to record portfolio event."}),
-            status_code=500,
-            mimetype="application/json"
-        )
-
-# ============================================================
-# HTTP API - Portfolio Engagement Analytics
-# ============================================================
-
-ENGAGEMENT_SECTIONS = {
-    "profile",
-    "experience",
-    "skills",
-    "projects",
-    "certifications",
-    "contact"
-}
-
-
-def increment_engagement_counter(document_id, document, increments):
-    """Atomically increment one or more engagement counters."""
-
-    operations = [
-        {
-            "op": "incr",
-            "path": f"/{field}",
-            "value": value
-        }
-        for field, value in increments.items()
-    ]
-
     try:
-        return container.patch_item(
-            item=document_id,
-            partition_key=document_id,
-            patch_operations=operations
-        )
+        # Reuse country identification only; do not increment visitor counters.
+        client_ip = get_client_ip(req)
+        country = get_country(client_ip)
 
-    except CosmosResourceNotFoundError:
+        send_like_notification_email(now, country, settings)
+
+    except Exception as exc:
+        logging.error(
+            "Like email delivery failed. Error type: %s",
+            type(exc).__name__
+        )
         try:
-            return container.create_item(body=document)
-
-        except CosmosResourceExistsError:
-            return container.patch_item(
-                item=document_id,
-                partition_key=document_id,
-                patch_operations=operations
+            container.patch_item(
+                item=limit_document_id,
+                partition_key=limit_document_id,
+                patch_operations=[
+                    {
+                        "op": "incr",
+                        "path": "/email_count",
+                        "value": -1
+                    }
+                ]
             )
+        except Exception:
+            logging.exception("Could not release the failed email slot.")
 
-
-@app.route(
-    route="portfolio-engagement",
-    methods=["POST"],
-    auth_level=func.AuthLevel.ANONYMOUS
-)
-def portfolio_engagement(req: func.HttpRequest) -> func.HttpResponse:
-    """Record daily portfolio sessions and section engagement."""
-
-    try:
-        data = req.get_json()
-
-        if not isinstance(data, dict):
-            return func.HttpResponse(
-                json.dumps({"error": "Request body must be a JSON object."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        event_type = data.get("event_type")
-
-        allowed_events = {
-            "session",
-            "section_view",
-            "section_time",
-            "like"
-        }
-
-        if not isinstance(event_type, str) or event_type not in allowed_events:
-            return func.HttpResponse(
-                json.dumps({"error": "Invalid engagement event type."}),
-                status_code=400,
-                mimetype="application/json"
-            )
-
-        event_date = datetime.now(timezone.utc).strftime("%Y%m%d")
-
-        if event_type == "like":
-            visitor_id = data.get("visitor_id")
-
-            if not isinstance(visitor_id, str) or len(visitor_id) > 36:
-                return func.HttpResponse(
-                    json.dumps({"error": "Invalid visitor_id."}),
-                    status_code=400,
-                    mimetype="application/json"
-                )
-
-            try:
-                parsed_id = uuid.UUID(visitor_id)
-            except (ValueError, AttributeError, TypeError):
-                return func.HttpResponse(
-                    json.dumps({"error": "Invalid visitor_id."}),
-                    status_code=400,
-                    mimetype="application/json"
-                )
-
-            if parsed_id.version != 4:
-                return func.HttpResponse(
-                    json.dumps({"error": "A UUID v4 visitor_id is required."}),
-                    status_code=400,
-                    mimetype="application/json"
-                )
-
-            visitor_hash = hashlib.sha256(
-                f"{event_date}:{parsed_id}".encode("utf-8")
-            ).hexdigest()
-
-            document_id = f"engagement-like-{event_date}-{visitor_hash}"
-
-            document = {
-                "id": document_id,
-                "metric_type": "like",
-                "event_type": "like",
-                "event_date": event_date,
-                "visitor_hash": visitor_hash
-            }
-
-            try:
-                result = container.create_item(body=document)
-
-            except CosmosResourceExistsError:
-                return func.HttpResponse(
-                    json.dumps({
-                        "message": "Appreciation already recorded today.",
-                        "event_type": "like",
-                        "event_date": event_date,
-                        "duplicate": True
-                    }),
-                    status_code=200,
-                    mimetype="application/json"
-                )
-
-        elif event_type == "session":
-            active_seconds = data.get("active_seconds")
-
-            if (
-                isinstance(active_seconds, bool)
-                or not isinstance(active_seconds, int)
-                or not 0 <= active_seconds <= 21600
-            ):
-                return func.HttpResponse(
-                    json.dumps({"error": "active_seconds must be between 0 and 21600."}),
-                    status_code=400,
-                    mimetype="application/json"
-                )
-
-            document_id = f"engagement-session-{event_date}"
-
-            increments = {
-                "session_count": 1,
-                "total_active_seconds": active_seconds
-            }
-
-            document = {
-                "id": document_id,
-                "metric_type": "session",
-                "event_date": event_date,
-                "session_count": 1,
-                "total_active_seconds": active_seconds
-            }
-
-        elif event_type in {"section_view", "section_time"}:
-            section_id = data.get("section_id")
-
-            if (
-                not isinstance(section_id, str)
-                or section_id not in ENGAGEMENT_SECTIONS
-            ):
-                return func.HttpResponse(
-                    json.dumps({"error": "Invalid section_id."}),
-                    status_code=400,
-                    mimetype="application/json"
-                )
-
-            document_id = (
-                f"engagement-section-{section_id}-{event_date}"
-            )
-
-            if event_type == "section_view":
-                increments = {"view_count": 1}
-                initial_views = 1
-                initial_seconds = 0
-
-            else:
-                active_seconds = data.get("active_seconds")
-
-                if (
-                    isinstance(active_seconds, bool)
-                    or not isinstance(active_seconds, int)
-                    or not 1 <= active_seconds <= 21600
-                ):
-                    return func.HttpResponse(
-                        json.dumps({"error": "Invalid section active_seconds."}),
-                        status_code=400,
-                        mimetype="application/json"
-                    )
-
-                increments = {
-                    "total_active_seconds": active_seconds
-                }
-                initial_views = 0
-                initial_seconds = active_seconds
-
-            document = {
-                "id": document_id,
-                "metric_type": "section",
-                "section_id": section_id,
-                "event_date": event_date,
-                "view_count": initial_views,
-                "total_active_seconds": initial_seconds
-            }
-
-
-        if event_type != "like":
-            result = increment_engagement_counter(
-                document_id,
-                document,
-                increments
-            )
+        try:
+            container.delete_item(item=marker_id, partition_key=marker_id)
+        except Exception:
+            logging.exception("Could not remove the failed Like marker.")
 
         return func.HttpResponse(
-            json.dumps({
-                "message": "Portfolio engagement recorded.",
-                "event_type": event_type,
-                "event_date": event_date,
-                "counters": result
-            }, default=str),
-            status_code=200,
+            json.dumps({"error": "Unable to send the Like notification."}),
+            status_code=502,
             mimetype="application/json"
         )
 
-    except ValueError:
-        return func.HttpResponse(
-            json.dumps({"error": "Invalid JSON request."}),
-            status_code=400,
-            mimetype="application/json"
-        )
-
-    except Exception:
-        logging.exception(
-            "Failed to record portfolio engagement."
-        )
-
-        return func.HttpResponse(
-            json.dumps({"error": "Unable to record portfolio engagement."}),
-            status_code=500,
-            mimetype="application/json"
-        )
-
-# Read-only dynamic analytics endpoint for the Project 2 Azure Workbook.
-from portfolio_analytics_endpoint import create_portfolio_analytics_blueprint
-app.register_functions(create_portfolio_analytics_blueprint(container))
-
-# Project 2 daily Azure Cost Management cache API and timer.
-from cost_analytics_endpoint import create_cost_analytics_blueprint
-app.register_functions(create_cost_analytics_blueprint())
+    return func.HttpResponse(
+        json.dumps({"ok": True, "notification_sent": True}),
+        status_code=200,
+        mimetype="application/json"
+    )
