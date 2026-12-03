@@ -2384,3 +2384,311 @@ body.compact-mode.timeline-mode .timeline-brand-group .portfolio-like-orb svg {
     white-space: nowrap !important;
     box-shadow: 0 0 10px rgba(39, 214, 245, 0.08) !important;
 }
+
+/* ==========================================================
+   CLASSIC VIEW — MOBILE SUMMARY
+   Four metrics in a balanced two-column layout.
+   ========================================================== */
+
+@media (max-width: 680px) {
+  body.compact-mode.timeline-mode .timeline-summary {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  body.compact-mode.timeline-mode .timeline-summary div,
+  body.compact-mode.timeline-mode .timeline-summary div:first-child,
+  body.compact-mode.timeline-mode .timeline-summary div:last-child {
+    min-width: 0;
+    padding: 10px;
+    border-right: 1px solid var(--surface-border);
+  }
+
+  body.compact-mode.timeline-mode .timeline-summary div:nth-child(odd) {
+    padding-left: 0;
+  }
+
+  body.compact-mode.timeline-mode .timeline-summary div:nth-child(even) {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  body.compact-mode.timeline-mode .timeline-summary div:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--surface-border);
+  }
+
+  body.compact-mode.timeline-mode .timeline-summary strong {
+    display: block;
+    font-size: 19px;
+    line-height: 1.2;
+  }
+
+  body.compact-mode.timeline-mode .timeline-summary span {
+    display: block;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+}
+
+
+/* ==========================================================
+   CLASSIC VIEW — SINGLE-ROW MOBILE HEADER
+   Hamburger | AP + Name | Like | Theme | Explorer
+   ========================================================== */
+
+.timeline-menu-toggle {
+  display: none;
+}
+
+@media (max-width: 680px) {
+
+  body.compact-mode.timeline-mode .timeline-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: grid !important;
+    grid-template-columns: 28px max-content max-content 27px max-content;
+    grid-template-areas: "menu brand like theme explorer";
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    padding: 8px 10px;
+  }
+
+  /* Hamburger */
+  body.compact-mode.timeline-mode .timeline-menu-toggle {
+    grid-area: menu;
+    display: inline-flex;
+    width: 28px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--surface-border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--heading);
+    font-size: 19px;
+    cursor: pointer;
+  }
+
+  /* Let the brand and Like control participate in the header grid. */
+  body.compact-mode.timeline-mode .timeline-brand-group {
+    display: contents !important;
+  }
+
+  /* Brand and AP initials */
+  body.compact-mode.timeline-mode .timeline-brand {
+    grid-area: brand;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-width: max-content;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 850 !important;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  body.compact-mode.timeline-mode .timeline-brand .brand-mark {
+    display: inline-grid;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+  }
+
+  /* Like control */
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic {
+    grid-area: like;
+    display: inline-flex;
+    min-width: 0;
+    margin: 0;
+  }
+
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic .portfolio-like-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 4px !important;
+    min-height: 29px;
+    padding: 0 7px !important;
+    border: 1px solid rgba(39,214,245,.55) !important;
+    border-radius: 999px !important;
+    background: rgba(39,214,245,.07) !important;
+    box-shadow: none !important;
+    white-space: nowrap;
+  }
+
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic .portfolio-like-orb {
+    display: inline-flex;
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic .portfolio-like-orb::before,
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic .portfolio-like-orb::after {
+    display: none;
+  }
+
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic .portfolio-like-orb svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  /* Override the legacy rule that hides the Like label. */
+  body.compact-mode.timeline-mode
+  .timeline-header .timeline-brand-group
+  .portfolio-like-control--classic .portfolio-like-pill {
+    display: inline-flex !important;
+    align-items: center;
+    min-height: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #55c9ef !important;
+    box-shadow: none !important;
+    font-size: 9px !important;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  /* Preserve the intentional temporary thank-you feedback. */
+  body.compact-mode.timeline-mode
+  .timeline-header .timeline-brand-group
+  .portfolio-like-control--classic
+  .portfolio-like-button.is-thanking .portfolio-like-pill {
+    display: none !important;
+  }
+
+  /* Theme and Explorer View */
+  body.compact-mode.timeline-mode .timeline-actions {
+    display: contents !important;
+  }
+
+  body.compact-mode.timeline-mode .timeline-actions .theme-toggle {
+    grid-area: theme;
+    justify-self: end;
+    width: 27px;
+    height: 29px;
+    flex: 0 0 27px;
+    border-radius: 8px;
+  }
+
+  body.compact-mode.timeline-mode .timeline-actions .timeline-view-switch {
+    grid-area: explorer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 29px;
+    padding: 0 7px;
+    font-size: 9px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+
+  /* Navigation dropdown */
+  body.compact-mode.timeline-mode .timeline-header .timeline-nav {
+    position: absolute !important;
+    top: calc(100% + 7px) !important;
+    left: 10px !important;
+    right: 10px !important;
+    z-index: 110;
+    display: none !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+    width: auto !important;
+    max-width: none !important;
+    height: auto;
+    margin: 0 !important;
+    padding: 10px !important;
+    overflow: visible !important;
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    background: var(--nav-bg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  body.compact-mode.timeline-mode
+  .timeline-header .timeline-nav.is-open {
+    display: grid !important;
+  }
+
+  body.compact-mode.timeline-mode .timeline-header .timeline-nav a {
+    display: flex !important;
+    min-width: 0;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 1px solid var(--surface-border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+/* Narrow phones */
+@media (max-width: 350px) {
+
+  body.compact-mode.timeline-mode .timeline-header {
+    grid-template-columns: 26px max-content max-content 25px max-content;
+    gap: 3px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  body.compact-mode.timeline-mode .timeline-brand {
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  body.compact-mode.timeline-mode .timeline-brand .brand-mark {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic .portfolio-like-button {
+    gap: 2px !important;
+    padding: 0 5px !important;
+  }
+
+  body.compact-mode.timeline-mode
+  .timeline-header .portfolio-like-control--classic .portfolio-like-pill {
+    font-size: 8px !important;
+  }
+
+  body.compact-mode.timeline-mode .timeline-actions .theme-toggle {
+    width: 25px;
+    height: 27px;
+    flex-basis: 25px;
+  }
+
+  body.compact-mode.timeline-mode .timeline-actions .timeline-view-switch {
+    min-height: 27px;
+    padding: 0 5px;
+    font-size: 8px;
+  }
+}
