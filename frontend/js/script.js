@@ -180,3 +180,76 @@ if (!document.body.classList.contains("compact-mode") && !reduceMotion && "Inter
   }, { threshold: 0.12, rootMargin: "0px 0px -35px 0px" });
   revealTargets.forEach(element => revealObserver.observe(element));
 }
+
+/* Classic View responsive navigation */
+(() => {
+  const button = document.getElementById("classic-menu-toggle");
+  const menu = document.getElementById("classic-mobile-nav");
+
+  if (!button || !menu) return;
+
+  const mobileViewport = window.matchMedia("(max-width: 680px)");
+
+  const setMenuOpen = (requestedState) => {
+    const open = mobileViewport.matches && Boolean(requestedState);
+
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute(
+      "aria-label",
+      open ? "Close navigation menu" : "Open navigation menu"
+    );
+    button.textContent = open ? "×" : "☰";
+
+    menu.classList.toggle("is-open", open);
+
+    if (mobileViewport.matches) {
+      menu.setAttribute("aria-hidden", String(!open));
+      menu.inert = !open;
+    } else {
+      menu.removeAttribute("aria-hidden");
+      menu.inert = false;
+    }
+  };
+
+  button.addEventListener("click", () => {
+    const isOpen = button.getAttribute("aria-expanded") === "true";
+    setMenuOpen(!isOpen);
+  });
+
+  menu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMenuOpen(false));
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    const isOpen = button.getAttribute("aria-expanded") === "true";
+
+    if (
+      mobileViewport.matches &&
+      isOpen &&
+      !menu.contains(event.target) &&
+      !button.contains(event.target)
+    ) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const isOpen = button.getAttribute("aria-expanded") === "true";
+
+    if (event.key === "Escape" && isOpen) {
+      setMenuOpen(false);
+      button.focus();
+    }
+  });
+
+  const syncViewport = () => setMenuOpen(false);
+
+  if (typeof mobileViewport.addEventListener === "function") {
+    mobileViewport.addEventListener("change", syncViewport);
+  } else {
+    mobileViewport.addListener(syncViewport);
+  }
+
+  /* Keep desktop navigation accessible and close mobile navigation initially. */
+  syncViewport();
+})();
