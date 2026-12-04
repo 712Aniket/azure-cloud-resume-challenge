@@ -2692,3 +2692,33 @@ body.compact-mode.timeline-mode .timeline-brand-group .portfolio-like-orb svg {
     font-size: 8px;
   }
 }
+
+
+/* Certificate view and download actions */
+body.compact-mode.timeline-mode .cert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 5px;
+}
+body.compact-mode.timeline-mode .cert-actions a {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+body.compact-mode.timeline-mode .cert-actions a:hover {
+  border-color: var(--blue);
+}
+
+
+/* Resume download button */
+.download-resume {
+  text-decoration: none;
+  cursor: pointer;
+}
