@@ -19,8 +19,6 @@
   function showPopup(type, message, force = false) {
     const storageKey = STORAGE_PREFIX + type;
 
-    if (!force && sessionStorage.getItem(storageKey)) return;
-
     const isCompact = document.body.classList.contains("compact-mode");
 
     const overlay = document.createElement("div");
@@ -132,8 +130,6 @@
     document.addEventListener("keydown", handleEscape);
 
     requestAnimationFrame(() => overlay.classList.add("is-visible"));
-
-    if (!force) sessionStorage.setItem(storageKey, "shown");
 
     setTimeout(close, 3000);
   }
