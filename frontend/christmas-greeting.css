@@ -1,0 +1,212 @@
+@import url('https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Cinzel:wght@600;700;800&display=swap');
+
+/* Shared popup shell */
+.holiday-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 250ms ease, visibility 250ms ease;
+}
+
+.holiday-popup.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Explorer greeting */
+.explorer-popup {
+  background: rgba(0, 0, 0, 0.82);
+}
+
+.explorer-popup .holiday-popup-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  text-align: center;
+}
+
+.explorer-popup .holiday-popup-card h1 {
+  margin: 0;
+  padding: 20px;
+  color: #fff;
+  font-family: 'Mountains of Christmas', cursive;
+  font-size: clamp(58px, 10vw, 120px);
+  font-weight: 700;
+  line-height: 1.2;
+  animation: holiday-gentle-vanish 2s ease-out both;
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.explorer-popup .christmas-heading {
+  font-family: 'Mountains of Christmas', cursive !important;
+}
+
+.explorer-popup .newyear-heading {
+  font-family: 'Cinzel', Georgia, serif !important;
+  font-size: clamp(48px, 9vw, 108px) !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.035em !important;
+  text-transform: uppercase;
+}
+
+/* Explorer particle layers */
+.holiday-snow,
+.holiday-fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.holiday-snowflake {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  color: #fff;
+  opacity: 0;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+  animation: christmas-snow-burst 1.7s cubic-bezier(.2, .65, .3, 1) forwards;
+}
+
+@keyframes christmas-snow-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(.2) rotate(0deg);
+    opacity: 0;
+  }
+  12% { opacity: 1; }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+.holiday-firework-particle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--particle-color);
+  box-shadow: 0 0 8px 3px var(--particle-color), 0 0 22px 7px var(--particle-color);
+  opacity: 0;
+  animation: newyear-firework-burst 2s ease-out forwards;
+}
+
+@keyframes newyear-firework-burst {
+  0% {
+    transform: translate(-50%, -50%) scale(.2);
+    opacity: 0;
+  }
+  12% { opacity: 1; }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.15);
+    opacity: 0;
+  }
+}
+
+@keyframes holiday-gentle-vanish {
+  0% { opacity: 1; transform: scale(1); }
+  65% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0; transform: scale(1.16); }
+}
+
+/* Classic view: transparent screen with a top-to-bottom text animation */
+.compact-popup {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.compact-popup .holiday-popup-card {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.compact-popup .holiday-popup-card h1 {
+  position: absolute !important;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0 !important;
+  padding: 0 15px !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+  font-size: clamp(38px, 7vw, 76px) !important;
+  font-weight: 800 !important;
+  line-height: 1.3 !important;
+  opacity: 0;
+  animation: classic-top-to-bottom 2.8s linear 0.1s both !important;
+}
+
+.compact-popup .christmas-heading { color: #e53935 !important; }
+.compact-popup .newyear-heading { color: #f5c542 !important; }
+.compact-popup .holiday-popup-close,
+.compact-popup .holiday-snow,
+.compact-popup .holiday-fireworks { display: none !important; }
+
+@keyframes classic-top-to-bottom {
+  0%   { top: -120px; opacity: 0; }
+  15%  { top: 10vh; opacity: 1; }
+  50%  { top: 45vh; opacity: 1; }
+  85%  { top: 80vh; opacity: 1; }
+  100% { top: 110vh; opacity: 0; }
+}
+
+/* Close control remains available in Explorer */
+.holiday-popup-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(128, 128, 128, .2);
+  color: inherit;
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.holiday-popup-close:hover { background: rgba(128, 128, 128, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .holiday-popup,
+  .holiday-popup-card h1,
+  .compact-popup .holiday-popup-card h1 {
+    animation: none !important;
+    transition: none !important;
+  }
+  .holiday-snow,
+  .holiday-fireworks { display: none !important; }
+}

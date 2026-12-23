@@ -1,0 +1,205 @@
+/* Seasonal portfolio themes: Christmas and New Year */
+@import url("https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Merienda:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&display=swap");
+
+/* Christmas typography. Keep the decorative treatment used by the final
+   active rules in the original stylesheet, with explicit readable controls. */
+html[data-season="christmas"] body,
+html[data-season="christmas"] body *:not(svg):not(path) {
+  font-family: "Merienda", cursive !important;
+  font-weight: 500;
+}
+
+html[data-season="christmas"] h1,
+html[data-season="christmas"] h2,
+html[data-season="christmas"] h3,
+html[data-season="christmas"] .section-title,
+html[data-season="christmas"] .hero-title {
+  font-family: "Berkshire Swash", cursive !important;
+  font-weight: 400;
+}
+
+html[data-season="christmas"] button {
+  font-family: "Merienda", cursive !important;
+  font-weight: 700;
+}
+
+/* Christmas — Explorer palette */
+html[data-season="christmas"] body:not(.compact-mode) {
+  --bg: #071f16;
+  --bg2: #103c28;
+  --bg3: #174b32;
+  --ink: #f5fff7;
+  --mute: #c5d9cb;
+  --dim: #9bb8a5;
+  --line: rgba(220,255,232,.15);
+  --line2: rgba(220,255,232,.28);
+  --amber: #c62828;
+  --amber2: #ef5350;
+  --ok: #45c878;
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .nav.solid {
+  background: rgba(7,31,22,.94);
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .hero::after {
+  background:
+    linear-gradient(90deg, #071f16 0%, rgba(7,31,22,.88) 36%, rgba(7,31,22,.12) 72%),
+    linear-gradient(0deg, #071f16, transparent 22%);
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .idcard {
+  background: rgba(16,60,40,.92);
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .metrics {
+  background: rgba(16,60,40,.78);
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .status {
+  background: rgba(16,60,40,.85);
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .p2-architecture {
+  background:
+    radial-gradient(75% 90% at 0% 0%, rgba(198,40,40,.12), transparent 65%),
+    radial-gradient(70% 90% at 100% 100%, rgba(69,200,120,.12), transparent 70%),
+    #103c28;
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .btn {
+  background: #c62828;
+  color: #fff;
+  box-shadow: 0 8px 25px rgba(198,40,40,.3);
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .btn:hover {
+  background: #e53935;
+}
+
+html[data-season="christmas"] body:not(.compact-mode)
+.portfolio-like-control--explorer .portfolio-like-button {
+  border-color: rgba(69,200,120,.6) !important;
+  color: #f5fff7 !important;
+}
+
+html[data-season="christmas"] body:not(.compact-mode)
+.portfolio-like-control--explorer .portfolio-like-pill {
+  color: #f5fff7 !important;
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .arch {
+  background: #071f16;
+}
+
+html[data-season="christmas"] body:not(.compact-mode) .node {
+  background: #174b32;
+}
+
+/* Christmas — Classic day palette (final day palette from original file) */
+html:not([data-theme="dark"])[data-season="christmas"] body.compact-mode {
+  --page: #eaf4fb;
+  --page-glow: #dceefa;
+  --surface: #fafdff;
+  --surface-strong: #edf6fc;
+  --surface-border: #c5dce9;
+  --text: #193b32;
+  --muted: #526d70;
+  --heading: #14532d;
+  --blue: #c62828;
+  --violet: #198044;
+  --accent-soft: #e4f2e9;
+  --nav-bg: #f3faff;
+  --hero-glow: #dceefa;
+  --contact-bg: #e8f3ed;
+  --shadow: 0 12px 32px rgba(35,75,100,.10);
+  --card-shadow: 0 5px 18px rgba(35,75,100,.07);
+}
+
+/* Christmas — Classic night palette (final night palette from original file) */
+html[data-theme="dark"][data-season="christmas"] body.compact-mode {
+  --page: #071f16;
+  --page-glow: #0d3523;
+  --surface: #103c28;
+  --surface-strong: #174b32;
+  --surface-border: #326849;
+  --text: #f3fff6;
+  --muted: #c0d9c7;
+  --heading: #fff;
+  --blue: #ff4b4b;
+  --violet: #48c878;
+  --accent-soft: #194b31;
+  --nav-bg: #09291c;
+  --hero-glow: #10432b;
+  --contact-bg: #173d2c;
+  --shadow: 0 12px 32px rgba(0,0,0,.30);
+  --card-shadow: 0 5px 18px rgba(0,0,0,.20);
+}
+
+/* Christmas snowfall */
+.christmas-snow {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9998;
+  contain: strict;
+}
+
+.christmas-snowflake {
+  position: absolute;
+  top: -35px;
+  left: var(--snow-x);
+  color: #fff !important;
+  font-family: Arial, sans-serif;
+  font-size: var(--snow-size);
+  opacity: 1 !important;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 5px #8ecfff,
+    0 0 10px #65b8ed,
+    0 0 16px rgba(65,155,220,.9) !important;
+  filter: drop-shadow(0 1px 2px rgba(30,75,110,.65));
+  animation: christmas-fall var(--snow-duration) linear var(--snow-delay) infinite;
+  will-change: transform;
+}
+
+@keyframes christmas-fall {
+  0% { transform: translate3d(0,-35px,0) rotate(0deg); }
+  50% { transform: translate3d(var(--snow-drift),50vh,0) rotate(180deg); }
+  100% { transform: translate3d(0,110vh,0) rotate(360deg); }
+}
+
+/* Christmas spiral lollipop cursor */
+html[data-season="christmas"],
+html[data-season="christmas"] * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cpath d='M22 22 L36 38' stroke='%23d8c2a5' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 22 L36 38' stroke='%237d5944' stroke-width='1' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='15' r='13' fill='%23f5d34b' stroke='%233b2925' stroke-width='1.5'/%3E%3Cpath d='M16 15 C11 8 5 14 11 19 C18 25 27 16 21 9 C15 2 4 7 5 16 C6 27 21 30 28 20' fill='none' stroke='%23ed4d8b' stroke-width='3.5' stroke-linecap='round'/%3E%3Cpath d='M16 15 C13 11 10 15 14 18 C18 21 23 16 19 12' fill='none' stroke='%233bbbd0' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") 16 15, pointer;
+}
+
+/* New Year — Explorer accents */
+html[data-season="new-year"] body:not(.compact-mode) {
+  --amber: #a78bfa;
+  --amber2: #d0bfff;
+}
+
+/* New Year — Classic day accents */
+html[data-season="new-year"] body.compact-mode {
+  --blue: #775bd8;
+  --violet: #c49b43;
+  --accent-soft: #f3efff;
+  --page-glow: #f7f5ff;
+  --surface-border: #d9cef9;
+  --hero-glow: #f7f5ff;
+  --contact-bg: #f3efff;
+}
+
+/* New Year — Classic night accents */
+html[data-theme="dark"][data-season="new-year"] body.compact-mode {
+  --blue: #b4a0ff;
+  --violet: #edcc7c;
+  --accent-soft: #29233e;
+  --page-glow: #1e1b30;
+  --surface-border: #51456f;
+  --hero-glow: #1e1b30;
+  --contact-bg: #29233e;
+}
