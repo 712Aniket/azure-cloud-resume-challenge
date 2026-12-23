@@ -4,7 +4,7 @@
   const holidays = {
     christmas: {
       message: "Merry Christmas 🎄",
-      start: "2026-12-25",
+      start: "2026-12-24",
       end: "2026-12-28",
       testParam: "christmasTest"
     },
