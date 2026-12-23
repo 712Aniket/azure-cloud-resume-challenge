@@ -14,7 +14,7 @@ A personal cloud engineering project demonstrating how to build, deploy, secure 
 
 This project implements a cloud-hosted personal portfolio website with a serverless visitor counter and event-tracking capabilities.
 
-The frontend is hosted on Azure Static Web Apps. A Python-based Azure Function handles visitor-counter requests and stores counter data in Azure Cosmos DB. The frontend also records resume and certificate view/download events and portfolio appreciation/engagement events.
+The frontend is hosted on Azure Static Web Apps. A Python-based Azure Function handles visitor-counter requests and stores counter data in Azure Cosmos DB. The frontend also records resume and certificate view/download events and portfolio appreciation/engagement events. The portfolio is available in two frontend presentations: the Explorer view (`index.html`) and the Classic view (`compact.html`). Both views provide access to the current resume PDF and to view/download links for all six certification documents.
 
 Terraform configuration is maintained in the repository for Azure infrastructure. GitHub Actions automates the Static Web Apps frontend deployment; the Python Function App backend is published separately using Azure Functions Core Tools.
 
@@ -142,8 +142,9 @@ The core Project 1 backend contains the following public website endpoints:
 | `POST /api/portfolio-engagement` | Record daily likes/appreciations and accepts session/section engagement event types | Anonymous |
 
 The frontend records:
-- Resume views and downloads through `resume-viewer.js`.
-- Certificate views and downloads through `app.js`.
+- Resume views and downloads through `resume-viewer.js`; the PDF is available at `frontend/resume/Aniket_Pawar_Resume.pdf`.
+- Certificate views and downloads through `app.js`; the six certificate images are stored under `frontend/assets/certificates/` for Explorer view and `frontend/images/certificates/final/` for Classic view.
+- Both Explorer and Classic views expose resume and certificate actions, with responsive styling for the Explorer mobile hero actions.
 - Portfolio appreciation through `portfolio-like.js`.
 - Session and section-view/section-time events through `engagement-analytics.js`.
 
@@ -268,8 +269,12 @@ azure-cloud-resume-challenge/
 │   └── deployment-architecture.png
 │
 ├── frontend/
-│   ├── index.html
-│   ├── compact.html
+│   ├── index.html                 # Explorer portfolio view
+│   ├── compact.html               # Classic portfolio view
+│   ├── resume/
+│   │   └── Aniket_Pawar_Resume.pdf
+│   ├── assets/
+│   │   └── certificates/          # Certificate documents used by Explorer view
 │   ├── app.js
 │   ├── land.js
 │   ├── style.css
@@ -339,7 +344,7 @@ Potential next improvements include:
 
 **Status: Completed – Core Portfolio Scope and Live Backend Integration; Terraform source synchronization under review**
 
-The public portfolio frontend, serverless visitor counter, resume/certificate event capture, portfolio appreciation/engagement event capture, Azure infrastructure configuration, frontend CI/CD workflow, and core security controls are in place.
+The public portfolio frontend, serverless visitor counter, resume/certificate event capture, portfolio appreciation/engagement event capture, Azure infrastructure configuration, frontend CI/CD workflow, and core security controls are in place. Both portfolio views now include direct resume viewing/downloading and view/download access to all six certification documents. The Explorer mobile hero actions have also received a responsive layout update.
 
 The additional Project 2 analytics and cost API functions have been deployed to the shared Function App. Their source is now included in `main` following PR #34. The Static Web Apps frontend workflow continues to deploy from `main`.
 
