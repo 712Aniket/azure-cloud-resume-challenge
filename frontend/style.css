@@ -1895,3 +1895,35 @@ section.metrics { padding-top: 0; }
     justify-content: center;
   }
 }
+
+
+/* Explorer desktop navigation: keep every control, including Classic View,
+   inside the viewport on wide and medium desktop screens. */
+@media (min-width: 901px) {
+  .nav {
+    gap: clamp(8px, 1vw, 18px);
+    padding-inline: clamp(16px, 2vw, 36px);
+  }
+
+  .nav nav {
+    gap: clamp(10px, 1.1vw, 20px);
+    min-width: 0;
+  }
+
+  .nav nav a {
+    white-space: nowrap;
+    font-size: clamp(13px, .9vw, 15px);
+  }
+
+  .nav > .btn {
+    flex: 0 0 auto;
+    padding-inline: clamp(10px, 1vw, 18px);
+    font-size: clamp(13px, .9vw, 15px);
+  }
+
+  .nav .compact-view-switch {
+    flex: 0 0 auto;
+    padding-inline: clamp(9px, .8vw, 14px);
+    font-size: clamp(12px, .85vw, 13px);
+  }
+}
