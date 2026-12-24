@@ -1,6 +1,7 @@
 from email.message import EmailMessage
 from datetime import datetime, timezone, timedelta
 import urllib.parse
+import urllib.error
 import uuid
 import hashlib
 import base64
@@ -634,8 +635,8 @@ SEASONAL_EMAIL_TO = "aniket.wedding06@gmail.com"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
-def send_seasonal_email(subject, body):
-    """Send a seasonal email using the existing Gmail OAuth credentials."""
+def get_seasonal_email_settings():
+    """Load and validate the settings needed for seasonal email delivery."""
 
     settings = {
         name: os.environ.get(name, "").strip()
@@ -652,6 +653,12 @@ def send_seasonal_email(subject, body):
         raise RuntimeError(
             f"Missing Gmail configuration: {', '.join(missing)}"
         )
+
+    return settings
+
+
+def get_seasonal_gmail_access_token(settings):
+    """Refresh the Gmail access token before beginning message delivery."""
 
     token_request = urllib.request.Request(
         "https://oauth2.googleapis.com/token",
@@ -671,6 +678,12 @@ def send_seasonal_email(subject, body):
     access_token = token_data.get("access_token")
     if not access_token:
         raise RuntimeError("Gmail OAuth did not return an access token.")
+
+    return access_token
+
+
+def send_seasonal_email(subject, body, settings, access_token):
+    """Send a seasonal email using a previously refreshed Gmail token."""
 
     message = EmailMessage()
     message["From"] = settings["GMAIL_SENDER_EMAIL"]
@@ -705,8 +718,14 @@ def send_seasonal_email(subject, body):
     run_on_startup=False,
     use_monitor=True
 )
+@app.retry(
+    strategy="exponential_backoff",
+    max_retry_count="4",
+    minimum_interval="00:01:00",
+    maximum_interval="00:10:00"
+)
 def seasonal_email_notification(timer: func.TimerRequest):
-    """Send Christmas and New Year emails once, at midnight IST."""
+    """Send seasonal emails at midnight IST with bounded safe retries."""
 
     today = datetime.now(IST).date()
 
@@ -740,25 +759,127 @@ def seasonal_email_notification(timer: func.TimerRequest):
     marker_id = f"seasonal-email-{today.isoformat()}"
 
     try:
-        container.create_item(body={
+        marker = container.create_item(body={
             "id": marker_id,
             "kind": "seasonal-email-dedup",
             "occasion": name,
             "status": "pending",
+            "attempt_count": 0,
             "created_utc": datetime.now(timezone.utc).isoformat()
         })
     except CosmosResourceExistsError:
-        logging.info("Seasonal email already processed: %s", name)
+        marker = container.read_item(
+            item=marker_id,
+            partition_key=marker_id
+        )
+
+    marker_status = marker.get("status")
+
+    if marker_status == "sent":
+        logging.info("Seasonal email already sent: %s", name)
         return
 
-    try:
-        send_seasonal_email(subject, body)
+    if marker_status == "sending":
+        logging.error(
+            "Seasonal email delivery is uncertain for %s. "
+            "The message will not be resent automatically to avoid duplicates.",
+            name
+        )
+        return
 
+    if marker_status != "pending":
+        logging.error(
+            "Seasonal email marker has unexpected status '%s' for %s; "
+            "automatic sending stopped.",
+            marker_status,
+            name
+        )
+        return
+
+    # Token refresh happens before the marker changes to 'sending'. A failure
+    # here is safe to retry because no Gmail send request has been attempted.
+    settings = get_seasonal_email_settings()
+    access_token = get_seasonal_gmail_access_token(settings)
+
+    # Mark the request as in-flight before contacting Gmail. If the response
+    # is lost, or the final Cosmos update fails, a retry won't send a duplicate.
+    attempt_count = int(marker.get("attempt_count", 0)) + 1
+    sending_operations = [
+        {"op": "set", "path": "/status", "value": "sending"},
+        {"op": "set" if "attempt_count" in marker else "add",
+         "path": "/attempt_count", "value": attempt_count},
+        {"op": "set" if "last_attempt_utc" in marker else "add",
+         "path": "/last_attempt_utc", "value": datetime.now(timezone.utc).isoformat()}
+    ]
+
+    container.patch_item(
+        item=marker_id,
+        partition_key=marker_id,
+        patch_operations=sending_operations
+    )
+
+    try:
+        send_seasonal_email(subject, body, settings, access_token)
+
+    except urllib.error.HTTPError as exc:
+        if exc.code == 429:
+            # Gmail explicitly rejected this attempt, so retrying is safe.
+            container.patch_item(
+                item=marker_id,
+                partition_key=marker_id,
+                patch_operations=[
+                    {"op": "set", "path": "/status", "value": "pending"}
+                ]
+            )
+            logging.warning(
+                "Gmail rate-limited seasonal email %s; retrying.", name
+            )
+            raise
+
+        if 400 <= exc.code < 500:
+            # Gmail returned a definitive client error; don't repeat it.
+            container.patch_item(
+                item=marker_id,
+                partition_key=marker_id,
+                patch_operations=[
+                    {"op": "set", "path": "/status", "value": "rejected"},
+                    {"op": "add", "path": "/gmail_http_status", "value": exc.code}
+                ]
+            )
+            logging.error(
+                "Gmail rejected seasonal email %s with HTTP %s; "
+                "automatic retry stopped.",
+                name,
+                exc.code
+            )
+            return
+
+        # A server error may occur after Gmail has accepted the request.
+        # Keep 'sending' so a retry cannot create a duplicate message.
+        logging.exception(
+            "Gmail returned HTTP %s for %s; delivery is uncertain. "
+            "Automatic resend is suppressed.",
+            exc.code,
+            name
+        )
+        raise
+
+    except Exception:
+        # A timeout/connection error after the send began has an ambiguous
+        # outcome. Keep 'sending' to avoid a duplicate on the retry attempt.
+        logging.exception(
+            "Seasonal email delivery is uncertain for %s. "
+            "Automatic resend is suppressed to avoid duplicates.",
+            name
+        )
+        raise
+
+    try:
         container.patch_item(
             item=marker_id,
             partition_key=marker_id,
             patch_operations=[
-                {"op": "replace", "path": "/status", "value": "sent"},
+                {"op": "set", "path": "/status", "value": "sent"},
                 {
                     "op": "add",
                     "path": "/sent_utc",
@@ -766,13 +887,18 @@ def seasonal_email_notification(timer: func.TimerRequest):
                 }
             ]
         )
-
-        logging.info("Seasonal email sent: %s", name)
-
     except Exception:
+        # Gmail has confirmed acceptance. Keep 'sending' so retries won't resend.
         logging.exception(
-            "Seasonal email failed or delivery is uncertain: %s. "
-            "Deduplication marker retained; verify Gmail before retrying.",
+            "Gmail accepted seasonal email %s, but Cosmos could not record "
+            "the sent status. Automatic resend is suppressed.",
             name
         )
         raise
+
+    logging.info(
+        "Seasonal email sent successfully: %s (attempt %s)",
+        name,
+        attempt_count
+    )
+
