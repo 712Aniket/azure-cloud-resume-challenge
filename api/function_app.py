@@ -609,3 +609,162 @@ def portfolio_like_notification(req: func.HttpRequest) -> func.HttpResponse:
         status_code=200,
         mimetype="application/json"
     )
+
+logging.exception("Could not remove the failed Like marker.")
+
+        return func.HttpResponse(
+            json.dumps({"error": "Unable to send the Like notification."}),
+            status_code=502,
+            mimetype="application/json"
+        )
+
+    return func.HttpResponse(
+        json.dumps({"ok": True, "notification_sent": True}),
+        status_code=200,
+        mimetype="application/json"
+    )
+
+
+# ============================================================
+# Seasonal Christmas and New Year Email Notifications
+# ============================================================
+
+SEASONAL_EMAIL_TO = "aniket.wedding06@gmail.com"
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def send_seasonal_email(subject, body):
+    """Send a seasonal email using the existing Gmail OAuth credentials."""
+
+    settings = {
+        name: os.environ.get(name, "").strip()
+        for name in (
+            "GMAIL_CLIENT_ID",
+            "GMAIL_CLIENT_SECRET",
+            "GMAIL_REFRESH_TOKEN",
+            "GMAIL_SENDER_EMAIL"
+        )
+    }
+
+    missing = [name for name, value in settings.items() if not value]
+    if missing:
+        raise RuntimeError(
+            f"Missing Gmail configuration: {', '.join(missing)}"
+        )
+
+    token_request = urllib.request.Request(
+        "https://oauth2.googleapis.com/token",
+        data=urllib.parse.urlencode({
+            "client_id": settings["GMAIL_CLIENT_ID"],
+            "client_secret": settings["GMAIL_CLIENT_SECRET"],
+            "refresh_token": settings["GMAIL_REFRESH_TOKEN"],
+            "grant_type": "refresh_token"
+        }).encode("utf-8"),
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST"
+    )
+
+    with urllib.request.urlopen(token_request, timeout=10) as response:
+        token_data = json.loads(response.read().decode("utf-8"))
+
+    access_token = token_data.get("access_token")
+    if not access_token:
+        raise RuntimeError("Gmail OAuth did not return an access token.")
+
+    message = EmailMessage()
+    message["From"] = settings["GMAIL_SENDER_EMAIL"]
+    message["To"] = SEASONAL_EMAIL_TO
+    message["Subject"] = subject
+    message.set_content(body)
+
+    raw_message = base64.urlsafe_b64encode(
+        message.as_bytes()
+    ).decode("ascii").rstrip("=")
+
+    send_request = urllib.request.Request(
+        "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+        data=json.dumps({"raw": raw_message}).encode("utf-8"),
+        headers={
+            "Authorization": f"Bearer {access_token}",
+            "Content-Type": "application/json"
+        },
+        method="POST"
+    )
+
+    with urllib.request.urlopen(send_request, timeout=10) as response:
+        result = json.loads(response.read().decode("utf-8"))
+
+    if not result.get("id"):
+        raise RuntimeError("Gmail API did not confirm the sent message.")
+
+
+@app.timer_trigger(
+    schedule="0 30 18 * * *",
+    arg_name="timer",
+    run_on_startup=False,
+    use_monitor=True
+)
+def seasonal_email_notification(timer: func.TimerRequest):
+    """Send Christmas and New Year emails once, at midnight IST."""
+
+    today = datetime.now(IST).date()
+
+    occasions = {
+        "2026-12-24": (
+            "Christmas Eve",
+            "Merry Christmas! 🎄",
+            "Wishing you and your loved ones a joyful Christmas filled "
+            "with happiness, peace, and wonderful memories."
+        ),
+        "2027-01-01": (
+            "New Year",
+            "Happy New Year 2027! 🎉",
+            "Wishing you a wonderful New Year filled with happiness, "
+            "good health, success, and new opportunities."
+        )
+    }
+
+    occasion = occasions.get(today.isoformat())
+    if not occasion:
+        return
+
+    name, subject, body = occasion
+    marker_id = f"seasonal-email-{today.isoformat()}"
+
+    try:
+        container.create_item(body={
+            "id": marker_id,
+            "kind": "seasonal-email-dedup",
+            "occasion": name,
+            "status": "pending",
+            "created_utc": datetime.now(timezone.utc).isoformat()
+        })
+    except CosmosResourceExistsError:
+        logging.info("Seasonal email already processed: %s", name)
+        return
+
+    try:
+        send_seasonal_email(subject, body)
+
+        container.patch_item(
+            item=marker_id,
+            partition_key=marker_id,
+            patch_operations=[
+                {"op": "replace", "path": "/status", "value": "sent"},
+                {
+                    "op": "add",
+                    "path": "/sent_utc",
+                    "value": datetime.now(timezone.utc).isoformat()
+                }
+            ]
+        )
+
+        logging.info("Seasonal email sent: %s", name)
+
+    except Exception:
+        logging.exception(
+            "Seasonal email failed or delivery is uncertain: %s. "
+            "Deduplication marker retained; verify Gmail before retrying.",
+            name
+        )
+        raise
