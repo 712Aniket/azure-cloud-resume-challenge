@@ -630,7 +630,7 @@ def portfolio_like_notification(req: func.HttpRequest) -> func.HttpResponse:
 # Seasonal Christmas and New Year Email Notifications
 # ============================================================
 
-SEASONAL_EMAIL_TO = "712aniket@gmail.com"
+SEASONAL_EMAIL_TO = "aniket.wedding06@gmail.com"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 
