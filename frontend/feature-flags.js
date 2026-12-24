@@ -6,7 +6,7 @@
       id: "christmas-theme",
       enabled: true,
       start: "2026-12-24",
-      end: "2026-12-29",
+      end: "2026-12-27",
       season: "christmas"
     },
     {
