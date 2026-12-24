@@ -610,21 +610,6 @@ def portfolio_like_notification(req: func.HttpRequest) -> func.HttpResponse:
         mimetype="application/json"
     )
 
-logging.exception("Could not remove the failed Like marker.")
-
-        return func.HttpResponse(
-            json.dumps({"error": "Unable to send the Like notification."}),
-            status_code=502,
-            mimetype="application/json"
-        )
-
-    return func.HttpResponse(
-        json.dumps({"ok": True, "notification_sent": True}),
-        status_code=200,
-        mimetype="application/json"
-    )
-
-
 # ============================================================
 # Seasonal Christmas and New Year Email Notifications
 # ============================================================
