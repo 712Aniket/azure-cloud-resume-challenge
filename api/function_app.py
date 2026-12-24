@@ -55,15 +55,30 @@ COSMOS_DB_ENDPOINT = os.environ["COSMOS_DB_ENDPOINT"]
 DATABASE_NAME = "portfolio-db"
 CONTAINER_NAME = "visitor-counters"
 
-credential = DefaultAzureCredential()
+_cosmos_container = None
 
-cosmos_client = CosmosClient(
-    COSMOS_DB_ENDPOINT,
-    credential=credential
-)
+def get_container():
+    """Initialize Cosmos DB only when a database operation is required."""
+    global _cosmos_container
 
-database = cosmos_client.get_database_client(DATABASE_NAME)
-container = database.get_container_client(CONTAINER_NAME)
+    if _cosmos_container is None:
+        credential = DefaultAzureCredential()
+        cosmos_client = CosmosClient(
+            COSMOS_DB_ENDPOINT,
+            credential=credential
+        )
+        database = cosmos_client.get_database_client(DATABASE_NAME)
+        _cosmos_container = database.get_container_client(CONTAINER_NAME)
+
+    return _cosmos_container
+
+
+class LazyCosmosContainer:
+    def __getattr__(self, name):
+        return getattr(get_container(), name)
+
+
+container = LazyCosmosContainer()
 
 
 # ============================================================
@@ -609,6 +624,7 @@ def portfolio_like_notification(req: func.HttpRequest) -> func.HttpResponse:
         status_code=200,
         mimetype="application/json"
     )
+
 
 # ============================================================
 # Seasonal Christmas and New Year Email Notifications
