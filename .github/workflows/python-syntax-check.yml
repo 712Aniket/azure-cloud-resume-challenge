@@ -13,12 +13,6 @@ on:
     paths:
       - "api/function_app.py"
       - ".github/workflows/python-syntax-check.yml"
-  pull_request:
-    branches:
-      - resume-develop
-    paths:
-      - "api/function_app.py"
-      - ".github/workflows/python-syntax-check.yml"
   workflow_dispatch:
 
 permissions:
