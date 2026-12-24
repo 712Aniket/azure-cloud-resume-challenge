@@ -711,8 +711,8 @@ def seasonal_email_notification(timer: func.TimerRequest):
     today = datetime.now(IST).date()
 
     occasions = {
-        "2026-12-24": (
-            "Christmas Eve",
+        "2026-12-25": (
+            "Christmas",
             "Merry Christmas! 🎄",
             "Wishing you and your loved ones a joyful Christmas filled "
             "with happiness, peace, and wonderful memories."
