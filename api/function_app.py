@@ -717,6 +717,13 @@ def seasonal_email_notification(timer: func.TimerRequest):
             "Wishing you and your loved ones a joyful Christmas filled "
             "with happiness, peace, and wonderful memories."
         ),
+        "2026-12-28": (
+            "Christmas Feature Deactivation",
+            "Christmas Theme Deactivated 🎄",
+            "The Christmas seasonal theme has now been deactivated "
+            "on the portfolio website. The website has returned to "
+            "its regular appearance. Thank you for celebrating with us!"
+        ),
         "2027-01-01": (
             "New Year",
             "Happy New Year 2027! 🎉",
