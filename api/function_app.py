@@ -902,3 +902,62 @@ def seasonal_email_notification(timer: func.TimerRequest):
         attempt_count
     )
 
+
+
+# ============================================================
+# HTTP API - Cumulative Professional Experience
+# ============================================================
+
+@app.route(
+    route="experience",
+    methods=["GET"],
+    auth_level=func.AuthLevel.ANONYMOUS
+)
+def professional_experience(req: func.HttpRequest) -> func.HttpResponse:
+    """Return a display-only experience label; employment dates stay in app settings."""
+
+    try:
+        configured_periods = os.environ.get("EXPERIENCE_PERIODS")
+        if not configured_periods:
+            logging.error("EXPERIENCE_PERIODS app setting is not configured.")
+            return func.HttpResponse(
+                body=json.dumps({"error": "Experience counter is not configured."}),
+                status_code=503,
+                mimetype="application/json"
+            )
+
+        periods = json.loads(configured_periods)
+        today = datetime.now(timezone.utc).date()
+        total_days = 0
+
+        for period in periods:
+            start = datetime.strptime(period["start"], "%Y-%m-%d").date()
+            end_value = period.get("end")
+            end = datetime.strptime(end_value, "%Y-%m-%d").date() if end_value else today
+            if end < start:
+                raise ValueError("An employment period ends before it starts.")
+            total_days += (min(end, today) - start).days + 1
+
+        average_year_days = 365.2425
+        completed_years = int(total_days // average_year_days)
+        remainder = total_days - completed_years * average_year_days
+        label = (
+            f"Nearly {completed_years + 1} Years"
+            if remainder >= average_year_days * 0.5
+            else f"{completed_years}+ Years"
+        )
+
+        return func.HttpResponse(
+            body=json.dumps({"label": label}),
+            status_code=200,
+            mimetype="application/json",
+            headers={"Cache-Control": "public, max-age=3600"}
+        )
+
+    except (KeyError, TypeError, ValueError, json.JSONDecodeError):
+        logging.exception("Experience counter configuration is invalid.")
+        return func.HttpResponse(
+            body=json.dumps({"error": "Experience counter configuration is invalid."}),
+            status_code=500,
+            mimetype="application/json"
+        )
